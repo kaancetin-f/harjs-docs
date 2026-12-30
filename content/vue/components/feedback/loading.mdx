@@ -1,0 +1,89 @@
+---
+title: Loading
+description: Fullscreen veil for blocking work. Spinner is the inline mark.
+---
+
+Loading is a viewport overlay, not an inline spinner. It locks the screen with a dimmed veil and a large Spinner while a request, navigation, or mutation must finish before the user continues. There are no props. Show it by rendering `<Loading />`, or wrap the tree in `LoadingProvider` and call `useLoading().setIsLoading(true)`.
+
+`Spinner` stays in a button, a card, or a toast. `notification.promise` is a toast that can sit on top of the page without blocking it.
+
+## Import
+
+Wrap the app once, in `App.vue`:
+
+```vue
+<script setup lang="ts">
+import { LoadingProvider } from "@harjs/vue-ui";
+</script>
+
+<template>
+  <LoadingProvider>
+    <RouterView />
+  </LoadingProvider>
+</template>
+```
+
+Then toggle the veil from any component below it. `isLoading` is a `Ref<boolean>`.
+
+```vue
+<script setup lang="ts">
+import { Button, useLoading } from "@harjs/vue-ui";
+
+const { isLoading, setIsLoading } = useLoading();
+</script>
+
+<template>
+  <Button :disabled="isLoading" @click="setIsLoading(true)">Save</Button>
+</template>
+```
+
+`LoadingProvider` also ships from `@harjs/vue-ui/config`. `useLoading` also ships from `@harjs/vue-ui/hooks`.
+
+## Usage
+
+The overlay is `position: fixed; inset: 0` and covers the viewport, including open dialogs. The mark is a `Spinner` in its `lg` size.
+
+<Example file="feedback/loading/basic" />
+
+The live example mounts `<Loading />` for 1.6s. The veil covers the docs chrome on purpose; that is the product behavior.
+
+## Examples
+
+### Provider and hook
+
+In an app, wrap once with `LoadingProvider`. Descendants call `useLoading()`. The provider teleports `<Loading />` to `document.body` while `isLoading` is true. You do not render `Loading` yourself in this path.
+
+`useLoading` does not throw when the provider is missing. The default is a `false` ref and an empty setter, so `setIsLoading(true)` is a silent no-op. Wrap the tree. The examples on this page already run under a provider.
+
+<Example file="feedback/loading/hook" />
+
+### Async work
+
+Set loading true before the promise, false in `finally`. That keeps the veil on if the request rejects.
+
+<Example file="feedback/loading/async" />
+
+## Accessibility
+
+The mark is a `Spinner`, so assistive tech hears its default "Loading" label. The overlay itself does not trap focus.
+
+- Set `aria-busy="true"` on the region that is waiting.
+- Disable the control that started the work (`:disabled="isLoading"`); keyboard users can still reach controls under the veil.
+
+## Best practices
+
+- Toggle from a provider. Do not leave a stray `<Loading />` mounted.
+- Always clear `isLoading` in `finally`.
+- Do not stack Loading on top of a Modal you still expect to use — the veil sits above it.
+- Keep the overlay short. A long block belongs to its own page state.
+- One fullscreen veil at a time. If two features both call `setIsLoading`, they share the same boolean and the last `false` wins.
+
+## Props
+
+`Loading` takes no props. The root class is `har-loading`.
+
+| API | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Loading` | component | — | Fullscreen veil. Render it, or let `LoadingProvider` teleport it. |
+| `LoadingProvider` | component, default slot | — | Holds `isLoading` and teleports `Loading` to `document.body`. |
+| `useLoading()` | `{ isLoading: Ref<boolean>; setIsLoading: (next: boolean \| ((current: boolean) => boolean)) => void }` | `false` ref and a no-op | Read and toggle the veil. Must run under `LoadingProvider` to have an effect. |

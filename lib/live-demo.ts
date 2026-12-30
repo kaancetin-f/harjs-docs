@@ -8,8 +8,8 @@ import {
   LayoutDemoFrame,
   LayoutShell,
   layoutDemoMenuData,
-} from '@/components/demos/layout/layout/shell';
-import { SessionStorage } from '../../src/libs/infrastructure/shared/Enums';
+} from '@/components/demos/react/layout/layout/shell';
+import { SessionStorage } from "@react-ui/libs/infrastructure/shared/Enums";
 
 const scope: Record<string, unknown> = {
   ...UI,

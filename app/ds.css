@@ -1036,3 +1036,87 @@
     color: var(--color-text-secondary);
   }
 }
+
+/* #region Framework */
+.framework-switch {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  margin-right: auto;
+  padding: var(--space-2);
+  border: var(--stroke-1) solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--bg-muted);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--size-control-sm);
+    padding: 0 var(--space-12);
+    border-radius: var(--radius-8);
+    color: var(--ink-soft);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-strong);
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &[aria-current] {
+      background: var(--surface);
+      box-shadow: var(--shadow-subtle);
+      color: var(--ink);
+
+      > svg {
+        color: var(--accent-ink);
+      }
+    }
+  }
+}
+
+.nav-soon {
+  float: right;
+  color: var(--muted);
+  font-size: var(--font-size-12);
+}
+
+.nav-link:has(> .nav-soon) {
+  color: var(--muted);
+}
+
+.doc-coming-soon {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  border: var(--stroke-1) solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--bg-subtle);
+
+  > p {
+    color: var(--ink-soft);
+  }
+
+  > a {
+    color: var(--accent-ink);
+    font-weight: var(--font-weight-strong);
+  }
+}
+
+/* Vue uygulaması sayfa açıldıktan sonra bağlanır; o ana kadar bir düğmelik yer tutulur. */
+.vue-preview {
+  width: 100%;
+  min-height: var(--size-control-md);
+}
+
+.vue-preview-root {
+  display: contents;
+}
+
+@media (max-width: 420px) {
+  .framework-switch a > svg {
+    display: none;
+  }
+}
+/* #endregion */

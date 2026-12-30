@@ -1,6 +1,6 @@
-// Foundations sayfaları: değerler doğrudan src/scripts/tokens/tokens.json'dan okunur,
+// Foundations sayfaları: değerler doğrudan lib/tokens.json'dan okunur,
 // böylece docs ile token CSS'i hep aynı kaynaktan beslenir.
-import tokens from "../../../src/scripts/tokens/tokens.json";
+import tokens from "@/lib/tokens.json";
 import descriptions from "@/lib/typography-descriptions.json";
 
 type Palette = Record<string, string | Record<string, string>>;

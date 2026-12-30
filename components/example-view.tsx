@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { highlightDocument } from "@/lib/highlight";
-import { compileLiveDemo } from "@/lib/live-demo";
+import { compileLiveVueDemo } from "@/lib/vue/live-demo";
 import { Segmented } from "@/components/ds/segmented";
 import { XrayInspector } from "@/components/ds/xray";
 import { useDocsLayout } from "@/components/shell";
@@ -109,7 +109,13 @@ export function ExampleView({
 
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      compileLiveDemo(source, name)
+      const compiled =
+        lang === "vue"
+          ? compileLiveVueDemo(source)
+          : // React örneklerinin kapsamı tüm kütüphaneyi içerir; Vue sayfaları indirmesin diye ayrı yüklenir
+            import("@/lib/live-demo").then(({ compileLiveDemo }) => compileLiveDemo(source, name));
+
+      compiled
         .then((NextPreview) => {
           if (cancelled) return;
           setPreview(() => NextPreview);
@@ -125,7 +131,7 @@ export function ExampleView({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [source, initial, name]);
+  }, [source, initial, name, lang]);
 
   return (
     <div className="example ds-example" data-open={open}>

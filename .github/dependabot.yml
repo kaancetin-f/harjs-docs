@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Yeni kütüphane sürümü npm'e çıkınca docs için güncelleme PR'ı açılır.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    allow:
+      - dependency-name: "@harjs/*"

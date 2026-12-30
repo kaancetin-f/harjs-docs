@@ -1,0 +1,79 @@
+---
+title: Typography
+description: Title and paragraph. Colors use palette tokens, so they follow dark mode.
+---
+
+Import `Typography` once and pull `Title` and `Paragraph` off it. `Blockquote`, `Kbd` and `Code` are not in the Vue package yet.
+
+## Import
+
+```vue
+<script setup lang="ts">
+import { Typography } from "@harjs/vue-ui";
+
+const { Title, Paragraph } = Typography;
+</script>
+
+<template>
+  <Title size="lg">Product updates</Title>
+  <Paragraph>Body copy</Paragraph>
+</template>
+```
+
+## Usage
+
+<Example file="data-display/typography/basic" />
+
+## Title
+
+### Size
+
+`size` sets the type scale. The heading tag follows it (`2xl` → `h1` … `xs` → `h6`).
+
+<Example file="data-display/typography/title" />
+
+### Font weight
+
+`font-weight` accepts numeric tokens from `100` to `900`.
+
+<Example file="data-display/typography/title-font-weight" />
+
+## Paragraph
+
+### Size
+
+`size` styles body copy. The default is `md`.
+
+<Example file="data-display/typography/paragraph" />
+
+### Font weight
+
+`font-weight` accepts numeric tokens from `100` to `900`.
+
+<Example file="data-display/typography/paragraph-font-weight" />
+
+## Props
+
+### Title props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `align` | `"left" \| "center" \| "right"` | `"left"` |
+| `color` | Color, gray scale, or CSS color | — |
+| `upper-case` | `boolean` | `false` |
+| `font-weight` | `"100" \| … \| "900"` | — |
+
+The text goes in the default slot. Also accepts standard heading HTML attributes. Default color is `--color-text-primary`.
+
+### Paragraph props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `color` | Color, gray scale, or CSS color | — |
+| `align` | `"left" \| "center" \| "right"` | `"left"` |
+| `upper-case` | `boolean` | `false` |
+| `font-weight` | `"100" \| … \| "900"` | — |
+
+The text goes in the default slot. Also accepts standard paragraph HTML attributes. Default color is `--color-text-primary`.

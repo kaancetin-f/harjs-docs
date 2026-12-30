@@ -13,6 +13,8 @@ import {
 } from "react";
 import Link from "next/link";
 import { DocsLogo } from "@/components/docs-logo";
+import { FrameworkSwitch } from "@/components/framework-switch";
+import { docHref, FRAMEWORK_INFO, type Framework } from "@/lib/framework";
 import { getDocCategory, navigation, type NavItem } from "@/lib/navigation";
 import { TableOfContents } from "@/components/table-of-contents";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -60,24 +62,19 @@ function NavIcon({ open }: { open: boolean }) {
 
 NavIcon.displayName = "NavIcon";
 
-function HeaderLinks({ currentPath }: { currentPath: string }) {
+function HeaderLinks({ framework }: { framework: Framework }) {
+  // variables
+  const info = FRAMEWORK_INFO[framework];
+
   return (
     <>
-      <Link href="/docs" data-active={currentPath.startsWith("/docs")}>
+      <Link href={docHref(framework)} data-active>
         Docs
       </Link>
-      <a
-        href="https://www.npmjs.com/package/@harjs/react-ui"
-        target="_blank"
-        rel="noreferrer"
-      >
+      <a href={`https://www.npmjs.com/package/${info.package}`} target="_blank" rel="noreferrer">
         npm
       </a>
-      <a
-        href="https://github.com/kaancetin-f/harjs-design-react-ui"
-        target="_blank"
-        rel="noreferrer"
-      >
+      <a href={info.github} target="_blank" rel="noreferrer">
         GitHub
       </a>
     </>
@@ -115,12 +112,18 @@ function scrollSidebarToActive(sidebar: HTMLElement): boolean {
 
 export function DocsShell({
   children,
-  currentPath,
+  framework,
+  slug,
+  comingSoon,
   toc,
   figma,
 }: {
   children: ReactNode;
-  currentPath: string;
+  framework: Framework;
+  /** `/docs/<framework>/` sonrasındaki yol */
+  slug: string;
+  /** Bu framework'te henüz olmayan sayfalar */
+  comingSoon: string[];
   toc?: { id: string; text: string; level: number }[];
   figma?: string;
 }) {
@@ -144,7 +147,7 @@ export function DocsShell({
 
   // variables
   if (navOpen) _rootClassName.push("nav-open");
-  const category = getDocCategory(currentPath);
+  const category = getDocCategory(slug);
   const needle = query.trim().toLocaleLowerCase("en");
   const visibleNavigation = needle
     ? navigation.flatMap((item): NavItem[] => {
@@ -188,7 +191,7 @@ export function DocsShell({
 
   useEffect(() => {
     closeNav();
-  }, [currentPath, closeNav]);
+  }, [framework, slug, closeNav]);
 
   useLayoutEffect(() => {
     const sidebar = _sidebar.current;
@@ -222,7 +225,7 @@ export function DocsShell({
       observer.disconnect();
       sidebar.removeEventListener("scroll", onScroll);
     };
-  }, [currentPath, navOpen]);
+  }, [framework, slug, navOpen]);
 
   useEffect(() => {
     if (!navOpen) return;
@@ -256,7 +259,8 @@ export function DocsShell({
             >
               <NavIcon open={navOpen} />
             </button>
-            <DocsLogo />
+            <DocsLogo framework={framework} />
+            <FrameworkSwitch framework={framework} slug={slug} />
 
             <div className="docs-header-actions">
               <label className="docs-search">
@@ -299,7 +303,7 @@ export function DocsShell({
               </label>
               <ThemeToggle />
               <nav className="docs-header-nav" aria-label="Primary">
-                <HeaderLinks currentPath={currentPath} />
+                <HeaderLinks framework={framework} />
               </nav>
             </div>
           </div>
@@ -317,16 +321,16 @@ export function DocsShell({
           <aside id="docs-sidebar" className="sidebar" ref={_sidebar}>
             <nav className="nav" aria-label="Documentation">
               <div className="sidebar-links">
-                <HeaderLinks currentPath={currentPath} />
+                <HeaderLinks framework={framework} />
               </div>
               {visibleNavigation.map((item) => {
                 if (item.type === "link") {
                   return (
                     <Link
-                      key={item.href}
-                      href={item.href}
+                      key={item.slug}
+                      href={docHref(framework, item.slug)}
                       className="nav-link"
-                      data-active={currentPath === item.href}
+                      data-active={slug === item.slug}
                       scroll={false}
                       onClick={closeNav}
                     >
@@ -338,7 +342,7 @@ export function DocsShell({
                 const groupActive =
                   !!needle ||
                   category === item.title ||
-                  item.items.some((child) => currentPath === child.href);
+                  item.items.some((child) => slug === child.slug);
 
                 return (
                   <div
@@ -349,14 +353,15 @@ export function DocsShell({
                     <p className="nav-group-title">{item.title}</p>
                     {item.items.map((child) => (
                       <Link
-                        key={child.href}
-                        href={child.href}
+                        key={child.slug}
+                        href={docHref(framework, child.slug)}
                         className="nav-link"
-                        data-active={currentPath === child.href}
+                        data-active={slug === child.slug}
                         scroll={false}
                         onClick={closeNav}
                       >
                         {child.title}
+                        {comingSoon.includes(child.slug) ? <span className="nav-soon">Soon</span> : null}
                       </Link>
                     ))}
                   </div>

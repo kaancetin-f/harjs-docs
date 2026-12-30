@@ -1,0 +1,123 @@
+---
+title: Popup Confirm
+description: A confirmation dialog for an action the user should accept or dismiss. Use it before a destructive or irreversible step.
+---
+
+Popup Confirm is a modal confirmation, not a toast. It asks the user to accept or dismiss one action. `is-open` shows the dialog. OK emits `@confirm` with `true`. Cancel, Escape, and the overlay emit it with `false`. Default labels are `Tamam` and `Vazgeç`. Cancel only renders when `buttons.cancel` is set.
+
+In an app, wrap once with `NotificationProvider` and call `useConfirm().ask(...)`. The call returns `Promise<boolean>`. You can also render PopupConfirm yourself with `is-open`.
+
+## Import
+
+Wrap the app once, in `App.vue`:
+
+```vue
+<script setup lang="ts">
+import { NotificationProvider } from "@harjs/vue-ui";
+</script>
+
+<template>
+  <NotificationProvider locale="en">
+    <RouterView />
+  </NotificationProvider>
+</template>
+```
+
+Then ask from any component below it:
+
+```vue
+<script setup lang="ts">
+import { Button, useConfirm } from "@harjs/vue-ui";
+
+const confirm = useConfirm();
+
+async function remove() {
+  const ok = await confirm.ask({
+    title: "Delete this record?",
+    message: "Sprint 24 will be removed from the board.",
+    status: "delete",
+    confirmText: "Delete",
+    cancelText: "Keep sprint",
+  });
+
+  if (ok) removeSprint();
+}
+</script>
+
+<template>
+  <Button color="red" @click="remove">Delete</Button>
+</template>
+```
+
+## Usage
+
+`title` and `status` are required. Omit `message` when the title is enough. Pass `buttons.cancel` when the user needs a dismiss action.
+
+<Example file="feedback/popup-confirm/basic" />
+
+## Examples
+
+### Status
+
+`success`, `save`, `warning`, `information`, `error`, and `delete`. The icon and the OK color follow the status. HTTP-style numbers map the same way as Notification: `2xx` success, `4xx` and `5xx` error.
+
+<Example file="feedback/popup-confirm/status" />
+
+### Delete
+
+`status="delete"` is the destructive case. Cancel sits on the left. Focus lands on Cancel when that control is present.
+
+<Example file="feedback/popup-confirm/delete" />
+
+### Custom buttons
+
+`buttons.okay` and `buttons.cancel` are Button props. `children` is the label and replaces `Tamam` / `Vazgeç`. Color, variant, loading, and `onClick` pass through.
+
+<Example file="feedback/popup-confirm/custom-buttons" />
+
+### Handling confirmation
+
+`@confirm` receives `true` for OK and `false` for Cancel, Escape, or the overlay.
+
+<Example file="feedback/popup-confirm/result" />
+
+### Long message
+
+The copy wraps inside the panel.
+
+<Example file="feedback/popup-confirm/long-message" />
+
+### With the hook
+
+`useConfirm().ask` opens the provider dialog and resolves `true` on OK, `false` on Cancel, Escape, or the overlay. `confirmText` and `cancelText` set the button labels. `confirm.close()` dismisses as false.
+
+<Example file="feedback/popup-confirm/hook" />
+
+## Accessibility
+
+The panel is `role="alertdialog"` with `aria-modal="true"`. The title labels it. The message describes it. Tab stays inside the dialog. Escape dismisses. Focus returns to the control that opened it. `prefers-reduced-motion: reduce` skips the transform.
+
+## Best practices
+
+- Use a confirmation for a destructive or irreversible step, not for every save.
+- Say what will happen in the title and the message.
+- Keep Cancel and OK as two clear actions. Pass `buttons.cancel` when dismiss must be explicit.
+- Do not stack a confirmation on top of another confirmation.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `title` | `string` | — |
+| `message` | `string` | — |
+| `status` | `"success" \| "warning" \| "information" \| "error" \| "save" \| "delete" \| number` | — |
+| `is-open` | `boolean` | `false` |
+| `buttons.okay` | `Button` props and `children` | `{ children: "Tamam" }` (`"OK"` in `en`) |
+| `buttons.cancel` | `Button` props and `children` | — |
+| `config.locale` | `Intl.LocalesArgument` (default button texts: `tr`, `en`) | `"tr"` |
+
+| Event | Payload |
+| --- | --- |
+| `@confirm` | `boolean`, `true` for OK |
+
+`title`, `status`, and `is-open` are required. Cancel renders only when `buttons.cancel` is set. With `useConfirm`, set the language once with `locale` on `NotificationProvider`. `useConfirm().ask` takes `{ title, message?, status, confirmText?, cancelText?, buttons? }` and returns `Promise<boolean>`. It throws outside `NotificationProvider`.

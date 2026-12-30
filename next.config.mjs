@@ -1,58 +1,55 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Kendi sayfası kalmayan eski bileşen adresleri → bugünkü sayfa
+const MOVED_COMPONENTS = {
+  "form/button-action": "form/button",
+  "form/button-group": "form/button",
+  "form/checkbox-card": "form/checkbox",
+  "form/checkbox-group": "form/checkbox",
+  "form/radio-group": "form/radio",
+};
 
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
   output: "standalone",
-  experimental: {
-    externalDir: true,
-  },
-  // Docs import `src/` from the repo root; standalone must trace those files.
-  outputFileTracingRoot: path.join(__dirname, ".."),
-  webpack: (config) => {
-    // src/ files resolve packages by walking up from /app/src, not docs/.
-    config.resolve.modules = [
-      path.join(__dirname, "node_modules"),
-      path.join(__dirname, "..", "node_modules"),
-      ...(config.resolve.modules ?? ["node_modules"]),
-    ];
+  outputFileTracingRoot: __dirname,
+  // Vue örnekleri sayfa üretilirken derlenir; derleyici sunucu paketine katılmaz.
+  serverExternalPackages: ["@vue/compiler-sfc"],
+  webpack: (config, { webpack }) => {
+    config.plugins.push(
+      new webpack.DefinePlugin({
+        __VUE_OPTIONS_API__: "true",
+        __VUE_PROD_DEVTOOLS__: "false",
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
+      }),
+    );
+    // Tarayıcı derlemesi, yolu önceden bilinemeyen bir require içerir; örneklerde bu yola girilmez
+    config.ignoreWarnings = [...(config.ignoreWarnings ?? []), { module: /compiler-sfc\.esm-browser/ }];
     return config;
   },
   async redirects() {
     return [
-      {
-        source: '/docs/installation',
-        destination: '/docs',
+      ...Object.entries(MOVED_COMPONENTS).map(([from, to]) => ({
+        source: `/docs/components/${from}`,
+        destination: `/docs/react/components/${to}`,
         permanent: true,
-      },
+      })),
+      { source: "/docs/installation", destination: "/docs/react", permanent: true },
+      // Framework seçici gelmeden önceki adresler
+      { source: "/docs/components/:path*", destination: "/docs/react/components/:path*", permanent: true },
+      { source: "/docs/foundations/:path*", destination: "/docs/react/foundations/:path*", permanent: true },
+      // Son seçilen framework çerezde durur (components/framework-switch.tsx)
       {
-        source: '/docs/components/form/button-action',
-        destination: '/docs/components/form/button',
-        permanent: true,
+        source: "/docs",
+        has: [{ type: "cookie", key: "harjs-framework", value: "vue" }],
+        destination: "/docs/vue",
+        permanent: false,
       },
-      {
-        source: '/docs/components/form/button-group',
-        destination: '/docs/components/form/button',
-        permanent: true,
-      },
-      {
-        source: '/docs/components/form/checkbox-card',
-        destination: '/docs/components/form/checkbox',
-        permanent: true,
-      },
-      {
-        source: '/docs/components/form/checkbox-group',
-        destination: '/docs/components/form/checkbox',
-        permanent: true,
-      },
-      {
-        source: '/docs/components/form/radio-group',
-        destination: '/docs/components/form/radio',
-        permanent: true,
-      },
+      { source: "/docs", destination: "/docs/react", permanent: false },
     ];
   },
 };

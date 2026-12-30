@@ -107,7 +107,7 @@ export function LandingCatalog() {
       <h2 id="landing-catalog">Components</h2>
       <p className="landing-lead">Live previews from the public API. Each card links to the matching docs page.</p>
       <div className="landing-catalog">
-        <CatalogCard kicker="Form" title="Button" href="/docs/components/form/button">
+        <CatalogCard kicker="Form" title="Button" href="/docs/react/components/form/button">
           <Flex flexWrap="wrap" alignItems="center" gap="var(--space-12)">
             <Button color="blue">Save</Button>
             <Button variant="outlined" color="blue">
@@ -115,7 +115,7 @@ export function LandingCatalog() {
             </Button>
           </Flex>
         </CatalogCard>
-        <CatalogCard kicker="Data Display" title="Badge" href="/docs/components/data-display/badge">
+        <CatalogCard kicker="Data Display" title="Badge" href="/docs/react/components/data-display/badge">
           <Flex flexWrap="wrap" alignItems="flex-end" gap="var(--space-24)">
             <Badge count={5}>
               <span
@@ -142,20 +142,20 @@ export function LandingCatalog() {
             <Badge status="success" text="Success" />
           </Flex>
         </CatalogCard>
-        <CatalogCard kicker="Data Display" title="Chip" href="/docs/components/data-display/chip">
+        <CatalogCard kicker="Data Display" title="Chip" href="/docs/react/components/data-display/chip">
           <Flex flexWrap="wrap" alignItems="center" gap="var(--space-8)">
             <Chip text="Design" color="blue" />
             <Chip text="API" color="green" variant="filled" />
             <Chip text="Docs" color="orange" variant="surface" />
           </Flex>
         </CatalogCard>
-        <CatalogCard kicker="Feedback" title="Alert" href="/docs/components/feedback/alert">
+        <CatalogCard kicker="Feedback" title="Alert" href="/docs/react/components/feedback/alert">
           <Alert status="success" message="Aurora is live. The production slot is yours." />
         </CatalogCard>
-        <CatalogCard kicker="Navigation" title="Steps" href="/docs/components/navigation/steps">
+        <CatalogCard kicker="Navigation" title="Steps" href="/docs/react/components/navigation/steps">
           <LandingSteps />
         </CatalogCard>
-        <CatalogCard kicker="Layout" title="Grid System" href="/docs/components/layout/grid-system">
+        <CatalogCard kicker="Layout" title="Grid System" href="/docs/react/components/layout/grid-system">
           <Row>
             <Column size={8}>
               <Card title="Main">Eight columns.</Card>

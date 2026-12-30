@@ -1,0 +1,112 @@
+---
+title: Getting Started
+description: Install @harjs/vue-ui, import styles, and render a component.
+---
+
+`@harjs/vue-ui` is the Vue counterpart of `@harjs/react-ui`. Component names, props, tokens and CSS match the React package. The package is in early development and grows component by component; pages marked **Soon** in the sidebar are not in it yet.
+
+## Requirements
+
+| Dependency | Version | Source |
+|---|---|---|
+| `vue` | `>=3.5.0` | `peerDependencies` |
+| TypeScript | recommended | not required by the package |
+
+## Install
+
+```bash
+npm install @harjs/vue-ui
+```
+
+```bash
+pnpm add @harjs/vue-ui
+```
+
+```bash
+yarn add @harjs/vue-ui
+```
+
+The published package is ESM only (`"type": "module"`).
+
+## Styles
+
+Components ship without CSS imports. Import the stylesheet once in your entry file, for example `main.ts`:
+
+```ts
+import { createApp } from "vue";
+import "@harjs/vue-ui/styles.css";
+import App from "./App.vue";
+
+createApp(App).mount("#app");
+```
+
+In Nuxt, add it to the config:
+
+```ts
+export default defineNuxtConfig({
+  css: ["@harjs/vue-ui/styles.css"],
+});
+```
+
+`har-core.css` applies a global reset (`margin` and `padding` on `*`) and registers package fonts. If your app already resets the document, expect overlapping rules.
+
+## First component
+
+```vue
+<script setup lang="ts">
+import { Button } from "@harjs/vue-ui";
+</script>
+
+<template>
+  <Button color="primary" @click="save">Save</Button>
+</template>
+```
+
+## Providers
+
+`useNotification` and `useConfirm` need a `NotificationProvider`, `useLoading` a `LoadingProvider` and `useLayout` a `ConfigProvider` above the component that calls them.
+
+```vue
+<script setup lang="ts">
+import { ConfigProvider, LoadingProvider, NotificationProvider } from "@harjs/vue-ui";
+</script>
+
+<template>
+  <ConfigProvider>
+    <LoadingProvider>
+      <NotificationProvider locale="en">
+        <RouterView />
+      </NotificationProvider>
+    </LoadingProvider>
+  </ConfigProvider>
+</template>
+```
+
+## Coming from the React package
+
+| React | Vue |
+|---|---|
+| `children` | default slot |
+| `className`, `style` | `class`, `style` |
+| `onClick={save}` | `@click="save"` |
+| `onConfirm={handle}` | `@confirm="handle"` |
+| `fullWidth`, `isOpen` | `full-width`, `is-open` in templates |
+| `icon={{ element: <Icon icon="Add" /> }}` | `:icon="{ element: h(Icon, { icon: 'Add' }) }"` |
+| `const { isLoading } = useLoading()` as a boolean | the same call returns a `Ref<boolean>` |
+
+## Package exports
+
+| Import path | Contents |
+|---|---|
+| `@harjs/vue-ui` | Components, `ConfigProvider`, `NotificationProvider`, `LoadingProvider`, `useLayout`, `useNotification`, `useConfirm`, `useLoading` |
+| `@harjs/vue-ui/config` | Application contexts |
+| `@harjs/vue-ui/hooks` | Shared composables |
+| `@harjs/vue-ui/types` | Shared TypeScript types |
+| `@harjs/vue-ui/utils` | Utility helpers |
+| `@harjs/vue-ui/styles.css` | Core tokens, reset, fonts, and component styles |
+
+<Cards>
+  <Card title="Button" href="/docs/vue/components/form/button" description="Styles, sizes, icons, and loading state." />
+  <Card title="Notification" href="/docs/vue/components/feedback/notification" description="Toasts and the NotificationProvider hook." />
+  <Card title="Popup Confirm" href="/docs/vue/components/feedback/popup-confirm" description="Ask before a destructive step." />
+</Cards>

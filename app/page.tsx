@@ -1,3 +1,4 @@
+import "@/styles/react.css";
 import Link from "next/link";
 import { DocsLogo } from "@/components/docs-logo";
 import { HeroShowcase } from "@/components/hero-showcase";
@@ -19,7 +20,7 @@ export default function HomePage() {
       <header className="landing-nav">
         <DocsLogo />
         <div className="landing-links">
-          <Link href="/docs">Docs</Link>
+          <Link href="/docs/react">Docs</Link>
           <a href="https://www.npmjs.com/package/@harjs/react-ui" target="_blank" rel="noreferrer">
             npm
           </a>
@@ -48,10 +49,10 @@ export default function HomePage() {
               it. The library does not import Next.js APIs.
             </p>
             <div className="hero-actions">
-              <Link href="/docs" className="btn btn-primary">
+              <Link href="/docs/react" className="btn btn-primary">
                 Get started
               </Link>
-              <Link href="/docs/components/form/button" className="btn btn-ghost">
+              <Link href="/docs/react/components/form/button" className="btn btn-ghost">
                 Browse components
               </Link>
             </div>
@@ -71,7 +72,7 @@ export default function HomePage() {
               <h2 id="landing-cta">Next: install and render a Button</h2>
               <p>Requirements, framework notes, and troubleshooting live on Get Started.</p>
             </div>
-            <Link href="/docs" className="btn btn-primary">
+            <Link href="/docs/react" className="btn btn-primary">
               Get started
             </Link>
           </section>

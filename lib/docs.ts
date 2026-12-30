@@ -1,72 +1,75 @@
 /**
  * Docs content loader. Frontmatter and heading ids are local helpers
  * (`frontmatter.ts`, `slug.ts`) so we do not depend on gray-matter / github-slugger.
+ *
+ * content/<framework>/ yalnız o framework'ün, content/shared/ ikisinin de sayfalarıdır.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { docHref, type Framework } from "@/lib/framework";
 import { parseFrontmatter } from "@/lib/frontmatter";
 import { Slugger } from "@/lib/slug";
 
-export type { NavItem } from "@/lib/navigation";
-export { navigation, getDocCategory } from "@/lib/navigation";
+const CONTENT_DIR = path.join(process.cwd(), "content");
 
-const CONTENT_DIR = path.join(process.cwd(), 'content/docs');
-
-export type DocMeta = {
-  slug: string[];
+export type Doc = {
+  slug: string;
   title: string;
   description?: string;
   href: string;
+  content: string;
+  /** Sayfa yalnızca React'te var; bileşen Vue paketine henüz eklenmedi. */
+  comingSoon: boolean;
+  /** İki framework'te aynı dosyadan gelir (content/shared). */
+  shared: boolean;
 };
 
 function walk(dir: string, base: string[] = []): string[] {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const files: string[] = [];
-
-  for (const entry of entries) {
-    if (entry.name.startsWith('.')) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...walk(full, [...base, entry.name]));
-    } else if (entry.name.endsWith('.mdx')) {
-      const name = entry.name.replace(/\.mdx$/, '');
-      const slug = name === 'index' ? base : [...base, name];
-      files.push(slug.join('/') || 'index');
-    }
-  }
-
-  return files;
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name.startsWith(".")) return [];
+    if (entry.isDirectory()) return walk(path.join(dir, entry.name), [...base, entry.name]);
+    if (!entry.name.endsWith(".mdx")) return [];
+    const name = entry.name.replace(/\.mdx$/, "");
+    return [(name === "index" ? base : [...base, name]).join("/")];
+  });
 }
 
-export function getDocSlugs(): string[][] {
-  return walk(CONTENT_DIR).map((key) =>
-    key === 'index' ? [] : key.split('/').filter(Boolean),
-  );
+const slugsOf = (folder: Framework | "shared") => walk(path.join(CONTENT_DIR, folder));
+
+/** React'te olup Vue'da henüz sayfası olmayan bileşenler. */
+export function getComingSoonSlugs(framework: Framework): string[] {
+  if (framework === "react") return [];
+  const own = new Set(slugsOf(framework));
+  return slugsOf("react").filter((slug) => !own.has(slug));
 }
 
-export function getDocBySlug(slug: string[]): {
-  meta: DocMeta;
-  content: string;
-} {
-  const rel =
-    slug.length === 0
-      ? 'index.mdx'
-      : fs.existsSync(path.join(CONTENT_DIR, ...slug) + '.mdx')
-        ? `${slug.join('/')}.mdx`
-        : path.join(...slug, 'index.mdx');
+export function getDocSlugs(framework: Framework): string[] {
+  return [...slugsOf(framework), ...slugsOf("shared"), ...getComingSoonSlugs(framework)];
+}
 
-  const full = path.join(CONTENT_DIR, rel);
-  const raw = fs.readFileSync(full, "utf8");
+function readDoc(folder: Framework | "shared", slug: string): string | null {
+  const base = path.join(CONTENT_DIR, folder, slug);
+  const file = [`${base}.mdx`, path.join(base, "index.mdx")].find((candidate) => fs.existsSync(candidate));
+  return file ? fs.readFileSync(file, "utf8") : null;
+}
+
+export function getDoc(framework: Framework, slug: string): Doc | null {
+  const own = readDoc(framework, slug);
+  const shared = own === null ? readDoc("shared", slug) : null;
+  const raw = own ?? shared ?? readDoc("react", slug);
+  if (raw === null) return null;
+
+  const comingSoon = own === null && shared === null;
   const { data, content } = parseFrontmatter(raw);
 
   return {
-    meta: {
-      slug,
-      title: String(data.title ?? slug.at(-1) ?? 'Docs'),
-      description: data.description ? String(data.description) : undefined,
-      href: slug.length === 0 ? '/docs' : `/docs/${slug.join('/')}`,
-    },
-    content,
+    slug,
+    title: String(data.title ?? slug.split("/").at(-1) ?? "Docs"),
+    description: data.description ? String(data.description) : undefined,
+    href: docHref(framework, slug),
+    content: comingSoon ? "" : content,
+    comingSoon,
+    shared: shared !== null,
   };
 }
 
@@ -78,7 +81,7 @@ export function extractToc(markdown: string) {
 
   while ((match = headingRegex.exec(markdown))) {
     const level = match[1].length;
-    const text = match[2].replace(/`/g, '').trim();
+    const text = match[2].replace(/`/g, "").trim();
     const id = slugs.slug(text);
     items.push({ id, text, level });
   }

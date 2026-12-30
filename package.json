@@ -1,20 +1,29 @@
 {
-  "name": "@harjs/react-ui-docs",
+  "name": "harjs-docs",
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "styles": "node scripts/styles.mjs",
+    "predev": "npm run styles",
     "dev": "next dev --webpack --port 3001",
+    "prebuild": "npm run styles",
     "build": "next build --webpack",
-    "start": "next start --webpack --port 3001"
+    "start": "next start --port 3001",
+    "typecheck": "npm run styles && tsc --noEmit",
+    "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
+    "@harjs/react-ui": "^3.2.0",
     "@harjs/translation": "^1.0.1",
+    "@harjs/vue-ui": "^0.1.1",
+    "@vue/compiler-sfc": "^3.5.48",
     "next": "^16.3.1",
     "next-mdx-remote": "^6.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "remark-gfm": "^4.0.1",
-    "sucrase": "^3.35.1"
+    "sucrase": "^3.35.1",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Icon, SearchField } from "@/lib/ui";
-import { ICON_PATHS } from "../../../src/components/icons/paths";
-import type { Icons } from "../../../src/libs/infrastructure/types";
+import { ICON_PATHS } from "@react-ui/components/icons/paths";
+import type { Icons } from "@harjs/react-ui/types";
 
 const ICON_NAMES = Object.keys(ICON_PATHS).sort() as Icons[];
 

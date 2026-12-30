@@ -1,6 +1,7 @@
+/** Menü iki framework için ortaktır; `slug` alanı `/docs/<framework>/` sonrasını taşır. */
 export type NavItem =
-  | { type: "link"; title: string; href: string }
-  | { type: "group"; title: string; items: { title: string; href: string }[] };
+  | { type: "link"; title: string; slug: string }
+  | { type: "group"; title: string; items: { title: string; slug: string }[] };
 
 function componentLinks(
   group: string,
@@ -11,22 +12,22 @@ function componentLinks(
     title: group,
     items: items.map((item) => ({
       title: item.title,
-      href: `/docs/components/${item.slug}`,
+      slug: `components/${item.slug}`,
     })),
   };
 }
 
 export const navigation: NavItem[] = [
-  { type: "link", title: "Getting Started", href: "/docs" },
+  { type: "link", title: "Getting Started", slug: "" },
   {
     type: "group",
     title: "Foundations",
     items: [
-      { title: "Colors", href: "/docs/foundations/colors" },
-      { title: "Spacing & Geometry", href: "/docs/foundations/spacing" },
-      { title: "Typography", href: "/docs/foundations/typography" },
-      { title: "Effects", href: "/docs/foundations/effects" },
-      { title: "Icons", href: "/docs/foundations/icons" },
+      { title: "Colors", slug: "foundations/colors" },
+      { title: "Spacing & Geometry", slug: "foundations/spacing" },
+      { title: "Typography", slug: "foundations/typography" },
+      { title: "Effects", slug: "foundations/effects" },
+      { title: "Icons", slug: "foundations/icons" },
     ],
   },
   componentLinks("Form", [
@@ -106,9 +107,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   layout: "Layout",
 };
 
-export function getDocCategory(href: string): string | null {
-  if (href.startsWith("/docs/foundations/")) return "Foundations";
-  const match = href.match(/^\/docs\/components\/([^/]+)/);
+export function getDocCategory(slug: string): string | null {
+  if (slug.startsWith("foundations/")) return "Foundations";
+  const match = slug.match(/^components\/([^/]+)/);
   if (!match) return null;
   return CATEGORY_LABELS[match[1]] ?? match[1];
 }

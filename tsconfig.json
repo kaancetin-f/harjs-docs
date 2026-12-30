@@ -11,19 +11,19 @@
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
     "module": "esnext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "typeRoots": [
-      "./node_modules/@types",
-      "../node_modules/@types"
-    ],
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@react-ui/*": [
+        "./node_modules/@harjs/react-ui/dist/*"
       ]
     },
     "plugins": [

@@ -1,31 +1,31 @@
-# @harjs/react-ui docs
+# HarJS docs
 
-Custom documentation site — **Next.js + MDX only** (no Fumadocs / Nextra).
-
-## Run
+`@harjs/react-ui` ve `@harjs/vue-ui` paketlerinin dokümantasyon sitesi: [harjs.design](https://harjs.design). Next.js + MDX ile yazılır, kütüphaneleri npm'den kullanır.
 
 ```bash
-npm run docs:dev
+npm ci
+npm run dev         # http://localhost:3001
+npm run typecheck
+npm test            # Vue örneklerini derler ve render eder
+npm run build
 ```
 
-Open http://localhost:3001
+## Yapı
 
-## Structure
+| Yol | İçerik |
+| --- | --- |
+| `content/react/`, `content/vue/` | Framework'e özel sayfalar (`/docs/react/...`, `/docs/vue/...`) |
+| `content/shared/` | İki framework'te aynı görünen sayfalar (Foundations) |
+| `components/demos/react/`, `components/demos/vue/` | Canlı örnekler; Code sekmesi bu dosyaları okur |
+| `components/framework-switch.tsx` | Üst çubuktaki React \| Vue seçici |
+| `lib/navigation.ts` | Sol menü |
+| `lib/vue/` | `.vue` örneklerini derleyen ve sayfaya bağlayan kod |
 
-| Path | Role |
-|------|------|
-| `content/docs/**/*.mdx` | Pages |
-| `content/docs/components/<folder>/` | Mirrors `src/components/<folder>/` |
-| `lib/docs.ts` | File loader + nav + TOC |
-| `components/shell.tsx` | Layout chrome |
-| `components/demos/<category>/<component>/` | Live previews, mirroring `src/components/` |
-| `app/globals.css` | Design system |
+Yazım kuralları [CLAUDE.md](./CLAUDE.md) dosyasındadır.
 
-Sidebar groups match source folders: **Form**, **Data Display**, **Feedback**, **Navigation**, **Layout**.
+## Yayınlanmamış bir sürümü denemek
 
-## Add a component page
-
-1. Write `content/docs/components/<folder>/<name>.mdx`
-2. Add demos in `components/demos/<category>/<component>/`
-3. Register them in `components/mdx.tsx`
-4. Confirm the nav entry in `lib/docs.ts` → `navigation`
+```bash
+(cd ../harjs-design-react-ui && npm run build && npm pack --pack-destination /tmp)
+npm install --no-save /tmp/harjs-react-ui-*.tgz
+```
