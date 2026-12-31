@@ -46,7 +46,9 @@ export function compileAngular(source: string): string {
     const name = CLASS_NAME.exec(rest)?.[1];
     if (!name) throw new Error("@Component must be followed by a class.");
 
-    calls.push(`Component${code.slice(open, close + 1)}(${name});`);
+    // Seçici verilmezse Angular aynı yapıdaki örneklere aynı kimliği üretir ve konsola uyarı yazar
+    const meta = code.slice(open, close + 1).replace(/^\(\s*\{(?!\s*selector)/, `({ selector: "ng-component, demo-${name.toLowerCase()}",`);
+    calls.push(`Component${meta}(${name});`);
     code = code.slice(0, match.index) + rest;
   }
 

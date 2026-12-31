@@ -1,0 +1,66 @@
+---
+title: Divider
+description: A rule for separating content, with an optional label.
+---
+
+Divider is a separator. The default is a solid 1px line, as in Figma. Put a label inside, `orientation="vertical"` in a row, or `variant` to change the stroke. The line always uses the neutral border color (`--color-border-subtle`), as in the design system. `config.margin` overrides the spacing.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarDivider } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarDivider],
+  template: `
+    <har-divider />
+    <har-divider>or</har-divider>
+    <har-divider orientation="vertical" />
+    <har-divider variant="dashed" />
+    <har-divider [config]="{ margin: '1.5rem 0' }" />
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+The default is a solid rule. A label sits in the middle of the line.
+
+<Example file="data-display/divider/basic" />
+
+## Examples
+
+### Label
+
+`align` places the label. Default is `center`. `start` and `end` keep a short cap on that side.
+
+<Example file="data-display/divider/label" />
+
+### Vertical
+
+`orientation="vertical"` stretch-fills a flex row. `variant` and label work the same way.
+
+<Example file="data-display/divider/vertical" />
+
+### Variants
+
+`fade` softens both ends. `solid` and `dashed` are a hard stroke.
+
+<Example file="data-display/divider/variants" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `variant` | `"fade" \| "solid" \| "dashed"` | `"solid"` |
+| `align` | `"start" \| "center" \| "end"` | `"center"` |
+| `color` | Kept for compatibility; use the default neutral `"gray"`. | `"gray"` |
+| `config.margin` | `string \| number` | — |
+
+The content is the label.
+
+`align` only applies when there is a label. Vertical dividers stretch to the height of the flex row. `config.margin` replaces the orientation default (`24px 0` horizontal, `0 16px` vertical).

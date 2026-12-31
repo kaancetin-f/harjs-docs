@@ -1,0 +1,48 @@
+---
+title: Empty State
+description: Explains an empty collection or a search with no results and suggests the next step.
+---
+
+Empty State centers an illustration, a title, a description and an optional action. Use `illustration="inbox"` for an empty collection and `"search"` for a search with no results, or pass a template reference with your own.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarButton, HarEmptyState } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarButton, HarEmptyState],
+  template: `
+    <ng-template #action><button harButton size="sm">Create record</button></ng-template>
+    <har-empty-state title="No records yet" description="Records you create will appear here." [action]="action" />
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+Keep the title short and the description helpful. Pass an `action` only when it resolves the situation.
+
+<Example file="data-display/empty-state/basic" />
+
+## Examples
+
+### No results
+
+<Example file="data-display/empty-state/search" />
+
+## Accessibility
+
+The illustration is decorative. Use a real button or link with an action-specific name for `action`.
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `illustration` | `"inbox" \| "search" \| TemplateRef` | `"inbox"` |
+| `title` | `string \| TemplateRef` | |
+| `description` | `string \| TemplateRef` | |
+| `action` | `string \| TemplateRef` | |

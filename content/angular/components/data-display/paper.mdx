@@ -1,0 +1,48 @@
+---
+title: Paper
+description: A content sheet with an optional header and action.
+---
+
+Paper is a quiet content surface. Put `harPaper` on a `section`. Pass `title` and `action` for a header row. Omit both to render only the body. It stays unaccented so Card can carry color, status, and variants.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarPaper } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarPaper],
+  template: `<section harPaper title="Overview">Paper is a content surface.</section>`,
+})
+export class Example {}
+```
+
+## Usage
+
+<Example file="data-display/paper/basic" />
+
+## Examples
+
+### Actions
+
+`action` sits on the right of the header. Pass a template reference with one control or a short group.
+
+<Example file="data-display/paper/actions" />
+
+### Elevation
+
+`elevation` lifts the sheet. Allowed values are `0`, `1`, `2`, `3`, `4`, `6`, `8`, `12`, `16`, and `24`. The default is `1`.
+
+<Example file="data-display/paper/elevation" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `title` | `string` | — |
+| `action` | `string \| TemplateRef` | — |
+| `elevation` | `0 \| 1 \| 2 \| 3 \| 4 \| 6 \| 8 \| 12 \| 16 \| 24` | `1` |
+
+The content is the body.

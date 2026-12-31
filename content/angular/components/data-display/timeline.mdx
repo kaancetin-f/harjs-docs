@@ -1,0 +1,139 @@
+---
+title: Timeline
+description: List events in chronological order along a line.
+---
+
+Put `harTimelineItem` on the `li` elements of an `ol` with `harTimeline`. Each item takes a `title`, a `description` and an `indicator`. The content of the item goes below them. The layout and the line are set under `config`.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarTimeline, HarTimelineItem } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarTimeline, HarTimelineItem],
+  template: `
+    <ol harTimeline>
+      <li harTimelineItem title="Order confirmed" description="13 May 2026" indicator="Check"></li>
+      <li harTimelineItem title="Order delivered" description="20 May 2026"></li>
+    </ol>
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+`indicator` takes an icon name, a number or a template reference with any element. Leave it out to show a dot.
+
+<Example file="data-display/timeline/basic" />
+
+## Examples
+
+### Sizes
+
+`size` scales the indicator, the text and the space between items.
+
+<Example file="data-display/timeline/sizes" />
+
+### Variants
+
+`variant` changes the look of the indicators.
+
+<Example file="data-display/timeline/variants" />
+
+### Colors
+
+`color` on the Timeline applies to every item. An item can override it with its own `color`.
+
+<Example file="data-display/timeline/colors" />
+
+### Radius
+
+`border.radius` changes the shape of the indicators.
+
+<Example file="data-display/timeline/radius" />
+
+### Content before the indicator
+
+`opposite` goes on the other side of the line. The line stays aligned to the widest one.
+
+<Example file="data-display/timeline/opposite" />
+
+### Side
+
+`config.side` moves the content to the start or the end of the line, and `opposite` switches with it.
+
+<Example file="data-display/timeline/side" />
+
+### Alternating content
+
+`config.side: "alternate"` places items on the two sides in turn.
+
+<Example file="data-display/timeline/alternate" />
+
+### Choosing the side per item
+
+In an alternating Timeline, an item's own `config.side` fixes its side.
+
+<Example file="data-display/timeline/item-side" />
+
+### Line
+
+`config.connector.type` sets the line for the whole Timeline. On an item, it changes only the line that leads to the next one.
+
+<Example file="data-display/timeline/connector" />
+
+### Line after the last item
+
+`config.connector.last` keeps the line going when there is more to load.
+
+<Example file="data-display/timeline/last-connector" />
+
+### Composition
+
+Combine it with Avatar, Card, Chip and Button. An Avatar fills the indicator, whatever its own size.
+
+<Example file="data-display/timeline/composition" />
+
+## Accessibility
+
+The Timeline is an ordered list, so screen readers announce the number of items and their order. The line and the default dot are hidden from them. Icons are decorative too, so say what happened in the `title` and do not rely on the icon or the color alone.
+
+## Best practices
+
+- Keep one order, oldest first or newest first, in the whole list.
+- Use `alternate` only where there is room for two columns. On narrow screens `end` reads better.
+- For a process the user moves through, use Steps.
+
+## API
+
+### ol[harTimeline]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `variant` | `"filled" \| "surface" \| "outlined" \| "borderless"` | `"filled"` |
+| `color` | `Color` | `"primary"` |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` |
+| `border` | `{ radius }` | `{ radius: "full" }` |
+| `config.side` | `"start" \| "end" \| "alternate"` | `"end"` |
+| `config.connector.type` | `"solid" \| "dashed" \| "dotted"` | `"solid"` |
+| `config.connector.last` | `boolean` | `false` |
+
+The content is the `harTimelineItem` elements. `HAR_TIMELINE` holds both directives: `imports: [HAR_TIMELINE]`.
+
+### li[harTimelineItem]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `title` | `string \| TemplateRef` | — |
+| `description` | `string \| TemplateRef` | — |
+| `opposite` | `string \| TemplateRef` | — |
+| `indicator` | `Icons \| number \| TemplateRef` | dot |
+| `color` | `Color` | Timeline's `color` |
+| `config.side` | `"start" \| "end"` | by order |
+| `config.connector.type` | `"solid" \| "dashed" \| "dotted"` | Timeline's `config.connector.type` |
+
+The content goes under the description.

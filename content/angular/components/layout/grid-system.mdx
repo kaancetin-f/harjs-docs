@@ -1,0 +1,144 @@
+---
+title: Grid System
+description: Flex, Grid, a 12-column row, and a one-line box for clustered actions.
+---
+
+Import the primitives you need, or `HAR_GRID_SYSTEM` for all of them. Their content goes inside the element. `har-flex` is a CSS flex container. `har-grid` is a CSS grid. `har-row` / `har-column` is a 12-column layout. `har-box` is a horizontal cluster with start, center, or end alignment.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarBox, HarColumn, HarFlex, HarGrid, HarGridItem, HarRow } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarBox, HarColumn, HarFlex, HarGrid, HarGridItem, HarRow],
+  template: `
+    <har-flex gap="var(--space-12)" width="100%">…</har-flex>
+    <har-grid [columns]="4" gap="var(--space-12)">
+      <har-grid-item [colSpan]="2" [rowSpan]="2">…</har-grid-item>
+    </har-grid>
+    <har-row>
+      <har-column [size]="{ xs: 12, md: 6 }">…</har-column>
+      <har-column [size]="6">…</har-column>
+    </har-row>
+    <har-box direction="flex-end">…</har-box>
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+`har-box` lines up actions. `har-row` / `har-column` split the page. `size` is 1–12, or a breakpoint map.
+
+<Example file="layout/grid-system/basic" />
+
+## Examples
+
+### Flex
+
+`gap` is the space between items. `justifyContent` and `flexWrap` control the main axis and overflow. `width` / `height` / `flex*` apply as inline styles.
+
+<Example file="layout/grid-system/flex" />
+
+### Grid
+
+`columns` is a count or a track list. `gap` is the space between cells. Extra items wrap to the next row.
+
+<Example file="layout/grid-system/grid" />
+
+#### Column Span
+
+`har-grid-item` with `colSpan` stretches across columns. A number is `span N`. `"full"` spans the whole row.
+
+<Example file="layout/grid-system/col-span" />
+
+#### Row Span
+
+`rowSpan` stretches across rows. `"full"` spans the whole column.
+
+<Example file="layout/grid-system/row-span" />
+
+### Columns
+
+`size` accepts a number (all breakpoints) or `{ xs, sm, md, lg, xl }`. Values are 1–12. Omit `size` to fill leftover space.
+
+<Example file="layout/grid-system/columns" />
+
+### Box
+
+`direction` aligns the content on the main axis. Default is `flex-start`. `gap` overrides the default `8px`.
+
+<Example file="layout/grid-system/box" />
+
+## API
+
+### Flex
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `flexDirection` | CSS `flexDirection` | `"row"` |
+| `flexWrap` | CSS `flexWrap` | `"nowrap"` |
+| `justifyContent` | CSS `justifyContent` | `"flex-start"` |
+| `alignItems` | CSS `alignItems` | `"stretch"` |
+| `alignContent` | CSS `alignContent` | — |
+| `alignSelf` | CSS `alignSelf` | — |
+| `flex` | CSS `flex` | — |
+| `flexGrow` | CSS `flexGrow` | — |
+| `flexShrink` | CSS `flexShrink` | — |
+| `flexBasis` | CSS `flexBasis` | — |
+| `gap` | CSS `gap` | — |
+| `rowGap` | CSS `rowGap` | — |
+| `columnGap` | CSS `columnGap` | — |
+| `width` | CSS `width` | — |
+| `height` | CSS `height` | — |
+| `inline` | `boolean` | — |
+
+### Grid
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `columns` | `number` or CSS `gridTemplateColumns` | — |
+| `rows` | `number` or CSS `gridTemplateRows` | — |
+| `autoFlow` | CSS `gridAutoFlow` | — |
+| `justifyItems` | CSS `justifyItems` | — |
+| `alignItems` | CSS `alignItems` | — |
+| `justifyContent` | CSS `justifyContent` | — |
+| `alignContent` | CSS `alignContent` | — |
+| `gap` | CSS `gap` | — |
+| `rowGap` | CSS `rowGap` | — |
+| `columnGap` | CSS `columnGap` | — |
+| `width` | CSS `width` | — |
+| `height` | CSS `height` | — |
+| `inline` | `boolean` | — |
+
+### har-grid-item
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `colSpan` | `number`, `"full"`, or CSS `gridColumn` | — |
+| `rowSpan` | `number`, `"full"`, or CSS `gridRow` | — |
+
+### Row
+
+Row has no inputs of its own. It holds `har-column` elements.
+
+### Column
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `size` | `1–12` or `{ xs?, sm?, md?, lg?, xl? }` | — |
+| `align` | `"left" \| "center" \| "right"` | — |
+
+### Box
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `direction` | `"flex-start" \| "center" \| "flex-end"` | `"flex-start"` |
+| `gap` | CSS `gap` | `"8px"` |
+
+`inline` on Flex renders `inlineFlex`, on Grid `inlineGrid`. A numeric `columns` / `rows` / `colSpan` / `rowSpan` sets a CSS variable; the `repeat()` / `span` rule lives in CSS so 13 works the same as 3. A custom track list stays an inline style. `"full"` is `col-span-full` / `row-span-full`. `gap` / `width` / `height` stay inline, like Flex. A numeric `size` applies at every breakpoint.
+
+All of them accept standard HTML attributes, `class`, `style` and events.

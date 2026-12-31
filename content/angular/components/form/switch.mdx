@@ -1,0 +1,68 @@
+---
+title: Switch
+description: Toggle a setting on or off.
+---
+
+Switch is a binary toggle. Bind it with `[(checked)]`. In a form it also works with `[(ngModel)]` and `formControl`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarSwitch } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarSwitch],
+  template: `<har-switch [(checked)]="enabled" label="Notifications" />`,
+})
+export class Example {
+  readonly enabled = signal(false);
+}
+```
+
+## Usage
+
+<Example file="form/switch/basic" />
+
+## Examples
+
+### Label
+
+`label` sits beside the track.
+
+<Example file="form/switch/label" />
+
+### Icons
+
+Pass icon names, or template references for your own SVGs, through `icon.checked` and `icon.unchecked`. They sit in the track, opposite the handle: moon and sun, yes and no, or anything else.
+
+<Example file="form/switch/icons" />
+
+### Disabled
+
+<Example file="form/switch/disabled" />
+
+### Validation
+
+`validation.text` shows an error message and paints the control red. Clear it when the value is valid.
+
+<Example file="form/switch/validation" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(checked)]` | `boolean` | `false` |
+| `label` | `string` | — |
+| `description` | `string` (shown under the label, aligned with it) | — |
+| `variant` | `"filled" \| "surface" \| "surface-borderless"` | `"filled"` |
+| `color` | `"primary" \| "blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"primary"` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | — |
+| `border.radius` | `"0" \| "2" \| "4" \| "6" \| "8" \| "12" \| "16" \| "20" \| "40" \| "full"` | `"full"` |
+| `icon` | `{ checked?: Icons \| TemplateRef; unchecked?: Icons \| TemplateRef }` | — |
+| `upperCase` | `boolean` | `false` |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+| `disabled` | `boolean` | `false` |
+
+`id`, `name` and `aria-*` go to the native checkbox. `class` and `style` go to `har-switch`.

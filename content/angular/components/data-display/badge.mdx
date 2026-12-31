@@ -1,0 +1,134 @@
+---
+title: Badge
+description: Small count or status marks on a host. Use a dot when the number does not matter.
+---
+
+Badge wraps the content inside it, such as an avatar, an icon or a link, or stands alone as a count. Chip is still the labeled token for tags and filters.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarAvatar, HarBadge, HarBadgeRibbon, HarCard } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarAvatar, HarBadge, HarBadgeRibbon, HarCard],
+  template: `
+    <har-badge [count]="5"><har-avatar name="Kaan Çetin" /></har-badge>
+    <har-badge status="success" text="Success" />
+    <har-badge-ribbon text="Hippies"><har-card title="Release">Ship notes.</har-card></har-badge-ribbon>
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+Wrap a host. `[count]="0"` hides the mark unless `config.showZero` is set. Values above `99` become `99+`.
+
+<Example file="data-display/badge/basic" />
+
+## Examples
+
+### Overflow
+
+`config.overflowCount` sets the cap. The mark shows `{n}+` once `count` is greater than the cap.
+
+<Example file="data-display/badge/overflow" />
+
+### Dot
+
+`dot` is a red mark with no number. Use it when something is new, not how many.
+
+<Example file="data-display/badge/dot" />
+
+### Status
+
+`status` uses the shared tokens. Error is `danger`. Default/neutral is `secondary`. Processing uses `information` and pulses. A status mark plus a short label. No host.
+
+<Example file="data-display/badge/status" />
+
+### Standalone
+
+A count with no content. Default is `danger`. Pass `status` for the other hues.
+
+<Example file="data-display/badge/standalone" />
+
+### Offset
+
+`config.offset` is `[x, y]` in pixels from the top-end corner.
+
+<Example file="data-display/badge/offset" />
+
+### Size
+
+`sm`, `md`, and `lg` change the mark. The host stays the same.
+
+<Example file="data-display/badge/sizes" />
+
+### Dynamic
+
+The count is just a number. Drive it from a `signal`.
+
+<Example file="data-display/badge/dynamic" />
+
+### Clickable
+
+Wrap `har-badge` in a link. The host and the mark click together. When the mark itself should be a button, use `<button harBadge>`; it takes the same inputs.
+
+<Example file="data-display/badge/clickable" />
+
+### Ribbon
+
+`har-badge-ribbon` wraps a card. `placement` is `start` or `end`.
+
+<Example file="data-display/badge/ribbon" />
+
+### Color
+
+`color` is the same palette as Chip. Status rows use it as the dot.
+
+<Example file="data-display/badge/colors" />
+
+### Icon tokens
+
+Pass a Phosphor icon name, or a template reference for your own SVG, as `icon.element` when you need a compact labeled token instead of a count. Chip still covers filters and delete.
+
+<Example file="data-display/badge/icons" />
+
+## API
+
+### har-badge
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `text` | `string` (status label) | — |
+| `count` | `number \| string` | — |
+| `dot` | `boolean` | `false` |
+| `status` | `"secondary" \| "information" \| "success" \| "warning" \| "danger"` | `"danger"` for counts, `"secondary"` for text |
+| `variant` | `"filled" \| "surface" \| "surface-borderless" \| "outlined" \| "dashed" \| "borderless"` | — |
+| `color` | palette color, overrides `status` | — |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `border.radius` | radius tokens | `"full"` |
+| `icon` | `{ element: Icons \| TemplateRef; position?: "start" \| "end" }` | — |
+| `upperCase` | `boolean` | — |
+| `disabled` | `boolean` | — |
+| `config.overflowCount` | `number` | `99` |
+| `config.offset` | `[number, number]` (pixels from the top-end corner) | — |
+| `config.showZero` | `boolean` | `false` |
+
+Other HTML attributes, `class`, `style` and events go to the root element.
+
+The content is the host the mark sits on. `button[harBadge]` renders the same badge as a native button.
+
+### har-badge-ribbon
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `text` | `string` | — |
+| `placement` | `"start" \| "end"` | `"end"` |
+| `status` / `color` | same as `har-badge` | — |
+| `disabled` | `boolean` | — |
+
+The content is the host card.

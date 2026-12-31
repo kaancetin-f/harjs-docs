@@ -1,0 +1,60 @@
+---
+title: Accordion
+description: Stacks sections whose content opens and closes under a header.
+---
+
+Accordion shows a list of headers. Each header opens its content below it. Pass `items`, and items stay open until the user closes them. Set `[multiple]="false"` when opening one item should close the others. `[(value)]` holds the keys of the open items. The indicator comes in the four Figma styles under `config.indicator`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarAccordion } from "@harjs/angular-ui";
+
+const items = [{ key: "shipping", title: "Shipping", content: "Orders ship within two business days." }];
+
+@Component({
+  selector: "app-example",
+  imports: [HarAccordion],
+  template: `<har-accordion [(value)]="open" [items]="items" />`,
+})
+export class Example {
+  readonly open = signal<string[]>([]);
+  readonly items = items;
+}
+```
+
+## Usage
+
+`value` lists the keys that start open. The indicator is a chevron.
+
+<Example file="data-display/accordion/basic" />
+
+## Examples
+
+### Indicators
+
+`chevron` rotates, `plus` turns into a close icon, `plus-minus` retracts its vertical stroke and `chevron-close` extends into a close icon while a divider appears under the header. The content and the indicator move together over 220ms.
+
+<Example file="data-display/accordion/indicators" />
+
+### Multiple and disabled
+
+`multiple` is on by default, so opening an item never closes another. Set it to `false` for one-at-a-time behavior. A `disabled` item cannot be toggled.
+
+<Example file="data-display/accordion/multiple" />
+
+## Accessibility
+
+Each header is a button with `aria-expanded` and `aria-controls`. The content is a `region` labelled by its header. Reduced motion opens and closes immediately.
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `items` | `{ key: string; title: string \| TemplateRef; content: string \| TemplateRef; disabled?: boolean }[]` | |
+| `multiple` | `boolean` | `true` |
+| `[(value)]` | `string[]`, the keys of the open items | `[]` |
+| `config.indicator` | `"chevron" \| "plus" \| "plus-minus" \| "chevron-close"` | `"chevron"` |
+
+`title` and `content` take text or a template reference. `(valueChange)` emits the open keys.

@@ -1,0 +1,148 @@
+---
+title: Rating
+description: Let users give a score with stars, or show an existing one.
+---
+
+`har-rating` works with plain numbers: `[(value)]` carries the score, and `0` means not rated yet. The number of items, half steps, the icon and the texts are set under `config`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarRating } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarRating],
+  template: `<har-rating [(value)]="value" />`,
+})
+export class Example {
+  readonly value = signal(0);
+}
+```
+
+## Usage
+
+`value` sets the starting score.
+
+<Example file="form/rating/basic" />
+
+## Examples
+
+### Sizes
+
+<Example file="form/rating/sizes" />
+
+### Controlled
+
+Bind the score with `[(value)]`. Set it to `0` to reset it.
+
+<Example file="form/rating/controlled" />
+
+### Read-only
+
+`readOnly` shows a score without letting users change it. Averages such as `4.3` fill the last item partially.
+
+<Example file="form/rating/read-only" />
+
+### Half
+
+With `config.half`, each item has two halves to choose from.
+
+<Example file="form/rating/half" />
+
+### Number of items
+
+`config.count` sets how many items there are, and so the highest score.
+
+<Example file="form/rating/count" />
+
+### Clear
+
+With `config.clear`, clicking the selected score again returns it to `0`.
+
+<Example file="form/rating/clear" />
+
+### Label
+
+`label` names the rating and `description` adds a line under it.
+
+<Example file="form/rating/label" />
+
+### Hover text
+
+`(hoverChange)` gives the score under the pointer, and `null` when the pointer leaves.
+
+<Example file="form/rating/hover" />
+
+### Custom icon
+
+`config.icon` replaces the star. Pass an icon name or a template reference; it takes its color from `color`.
+
+<Example file="form/rating/icon" />
+
+### Emoji
+
+Pass a function to `config.icon` to give each item its own icon. `config.highlight: "single"` colors only the selected one.
+
+<Example file="form/rating/emoji" />
+
+### Colors
+
+<Example file="form/rating/colors" />
+
+### Disabled
+
+<Example file="form/rating/disabled" />
+
+### Form
+
+`name` submits the score with the form. `har-rating` also works with `[(ngModel)]` and `formControl`. Nothing is submitted while the score is `0`, so `required` works as it does on a native field.
+
+<Example file="form/rating/form" />
+
+### Testimonial
+
+A read-only rating with `har-card` and `har-avatar`.
+
+<Example file="form/rating/testimonial" />
+
+## Accessibility
+
+Each score is a native radio button named "3 out of 5" in the language of `config.locale`; change the names with `config.texts.value`. Without a `label`, give the group a name with `aria-label`. A read-only rating is announced as a single image with its score.
+
+| Key | Action |
+| --- | --- |
+| `→` `↓` | Raise the score by one step |
+| `←` `↑` | Lower the score by one step, down to `0` with `config.clear` |
+| `Home` `End` | Go to the lowest or highest score |
+
+`←` and `→` swap in right-to-left layouts.
+
+## Best practices
+
+- Turn on `config.clear` when the rating is optional. Otherwise a score can be changed but not removed.
+- Give emojis and custom icons names with `config.texts.value`, since "3 out of 5" says little about a face.
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(value)]` | `number` | `0` |
+| `(hoverChange)` | `number \| null` | — |
+| `label` | `string` | — |
+| `description` | `string` | — |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` |
+| `color` | `Color` | `"primary"` |
+| `disabled` | `boolean` | `false` |
+| `readOnly` | `boolean` | `false` |
+| `name` | `string` | — |
+| `required` | `boolean` | `false` |
+| `validation` | `{ text }` | — |
+| `config.count` | `number` | `5` |
+| `config.half` | `boolean` | `false` |
+| `config.clear` | `boolean` | `false` |
+| `config.icon` | `Icons \| TemplateRef \| ((item: number) => string \| TemplateRef)` | star |
+| `config.highlight` | `"fill" \| "single"` | `"fill"` |
+| `config.texts.value` | `(value: number, count: number) => string` | from locale |
+| `config.locale` | `string` | `"tr"` |

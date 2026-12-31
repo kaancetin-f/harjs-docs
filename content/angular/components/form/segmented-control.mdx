@@ -1,0 +1,68 @@
+---
+title: Segmented Control
+description: Chooses one value from a small group of related options.
+---
+
+Segmented Control is a single-select radio group. Use it for two to five mutually exclusive values that change a setting in the same context. Use Tabs for navigation between panels. Default `size` is `"md"` (44px).
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarSegmentedControl } from "@harjs/angular-ui";
+
+const options = [
+  { value: "day", label: "Day" },
+  { value: "week", label: "Week" },
+];
+
+@Component({
+  selector: "app-example",
+  imports: [HarSegmentedControl],
+  template: `
+    <har-segmented-control [(value)]="period" aria-label="Reporting period" [options]="options" />
+  `,
+})
+export class Example {
+  readonly period = signal("week");
+  readonly options = options;
+}
+```
+
+## Usage
+
+The selected surface slides to the new option over 200ms.
+
+<Example file="form/segmented-control/basic" />
+
+## Examples
+
+### Icons
+
+Options can hold text, an icon or a leading icon with text. Pass icons by name, or as a template reference. Give icon-only options an `aria-label`.
+
+<Example file="form/segmented-control/icons" />
+
+### Sizes and disabled
+
+Sm is 36px and Md is 44px high. A disabled option is skipped by the arrow keys.
+
+<Example file="form/segmented-control/sizes" />
+
+## Forms
+
+The control also works with `[(ngModel)]` and `formControl` from `@angular/forms`.
+
+## Accessibility
+
+The group has `role="radiogroup"`; give it an `aria-label`. Arrow keys, Home and End move the selection and skip disabled options. Reduced motion moves the surface immediately.
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `options` | `{ value: string; label?: string \| TemplateRef; icon?: Icons \| TemplateRef; disabled?: boolean; "aria-label"?: string }[]` | |
+| `[(value)]` | `string` | first enabled option |
+| `size` | `"sm" \| "md"` | `"md"` |
+| `name` | `string` | auto |
+| `disabled` | `boolean` | `false` |

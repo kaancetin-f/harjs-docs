@@ -1,0 +1,72 @@
+---
+title: Avatar
+description: Shows a person as a photo, initials or a user icon, with an optional status dot.
+---
+
+Avatar represents a person. It shows `src` when the photo loads, falls back to initials from `name`, and then to a user icon. Default `size` is `"md"` (32px) and default `color` is `"gray"`. Photos always use the neutral surface. `har-avatar-group` overlaps avatars and counts the rest in a `+N` avatar.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarAvatar } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarAvatar],
+  template: `<har-avatar name="Kaan Çetin" color="primary" />`,
+})
+export class Example {}
+```
+
+## Usage
+
+Initials and the icon come in Neutral (`gray`) and Brand (`primary`).
+
+<Example file="data-display/avatar/basic" />
+
+## Examples
+
+### Sizes
+
+Sm, Md and Lg measure 24, 32 and 40px.
+
+<Example file="data-display/avatar/sizes" />
+
+### Status
+
+An optional dot shows online, away or busy. The status is part of the accessible name.
+
+<Example file="data-display/avatar/status" />
+
+### Group
+
+`max` limits the visible avatars. The rest are counted in the overflow avatar.
+
+<Example file="data-display/avatar/group" />
+
+## Accessibility
+
+The avatar has `role="img"` and an accessible name built from `name` and `status`. When the name is already written next to the avatar, pass `aria-hidden="true"` to keep it decorative.
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `src` | `string` | |
+| `name` | `string` | |
+| `initials` | `string` | from `name` |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `color` | `"gray" \| "primary"` | `"gray"` |
+| `status` | `"online" \| "away" \| "busy"` | |
+| `config.locale` | `string` | `"tr"` |
+
+### har-avatar-group
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `max` | `number` | all |
+| `config.locale` | `string` | `"tr"` |
+
+The content is the `har-avatar` elements. `HAR_AVATAR` holds the avatar and the group together: `imports: [HAR_AVATAR]`.

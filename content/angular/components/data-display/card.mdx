@@ -1,0 +1,106 @@
+---
+title: Card
+description: A titled surface for grouping related content, metrics, and actions.
+---
+
+Card is a content panel with optional `title` and `actions`. `variant`, `color` and `status` stay independent, so the body copy stays readable while the surface carries the accent.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarButton, HarCard } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarButton, HarCard],
+  template: `
+    <ng-template #actions><button harButton size="sm">Tour</button></ng-template>
+    <har-card title="Studio North" [image]="{ src: '/studio.jpg', alt: 'Studio interior' }" [actions]="actions">
+      Open workspace in Şişli.
+    </har-card>
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+<Example file="data-display/card/basic" />
+
+## Examples
+
+### Variants
+
+Card supports `filled`, `surface`, `surface-borderless`, and `outlined`. The default is `outlined`.
+
+<Example file="data-display/card/variants" />
+
+### Colors
+
+`color` tints the border and fill. Body text stays on the gray scale so nested content stays readable.
+
+<Example file="data-display/card/colors" />
+
+### Status
+
+`status` adds a semantic accent bar. Use it for deploy, billing, and review states.
+
+<Example file="data-display/card/status" />
+
+### Actions
+
+`actions` sits on the right of the title row. Pass a template reference with one control or a short group.
+
+<Example file="data-display/card/actions" />
+
+### Metrics
+
+Omit `title` and lead with a label, value, and delta for KPI tiles.
+
+<Example file="data-display/card/metrics" />
+
+### Team
+
+Cards can hold avatars, status chips, and a single action without extra layout primitives.
+
+<Example file="data-display/card/team" />
+
+### Pricing
+
+Pair a highlighted plan with a quieter neighbor. `variant` and `color` do the emphasis.
+
+<Example file="data-display/card/pricing" />
+
+### Activity
+
+A title, a live chip, and a stacked list. `har-divider` separates rows inside the body.
+
+<Example file="data-display/card/activity" />
+
+### With Image
+
+Pass `image` with a `src`. `position` is `top` by default. `overlay` sits type on the photo. `start` and `end` place a portrait on the left or right.
+
+<Example file="data-display/card/image" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `title` | `string` | — |
+| `actions` | `string \| TemplateRef` | — |
+| `variant` | `"filled" \| "surface" \| "surface-borderless" \| "outlined"` | `"outlined"` |
+| `color` | Color or gray scale token | `"gray"` |
+| `status` | `"primary" \| "success" \| "danger" \| "warning"` | — |
+| `image.src` | `string` | — |
+| `image.alt` | `string` | `""` |
+| `image.position` | `"top" \| "overlay" \| "start" \| "end"` | `"top"` |
+| `image.height` | `string \| number` | — |
+| `image.width` | `string \| number` | — |
+| `image.fit` | `"cover" \| "contain"` | `"cover"` |
+| `border.radius` | `"0" \| "2" \| "4" \| "6" \| "8" \| "12" \| "16" \| "20" \| "40" \| "full"` | `"12"` |
+
+The content is the card body.
+
+`title`, `actions`, and `image` are optional. `height` applies to `top` and `overlay`; `width` applies to `start` and `end`.
