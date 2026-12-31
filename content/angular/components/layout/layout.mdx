@@ -1,0 +1,197 @@
+---
+title: Layout
+description: Page shell with header, sider, content, and footer. Nest Layout to mix a top bar with a sidebar. Below 768px a sider becomes a drawer.
+---
+
+`har-layout` is a flex container. **Column** by default. **Row** when a `harLayoutSider` is a direct child. Nest a second `har-layout` when you need both directions.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import {
+  HarLayout,
+  HarLayoutContent,
+  HarLayoutFooter,
+  HarLayoutHeader,
+  HarLayoutSection,
+  HarLayoutSider,
+  HarMenu,
+} from "@harjs/angular-ui";
+
+const data = [{ key: "dashboard", render: "Dashboard" }];
+
+@Component({
+  selector: "app-example",
+  imports: [HarLayout, HarLayoutContent, HarLayoutFooter, HarLayoutHeader, HarLayoutSection, HarLayoutSider, HarMenu],
+  template: `
+    <har-layout name="app">
+      <aside harLayoutSider [logo]="{ default: 'HarJS' }"><nav harMenu [data]="data"></nav></aside>
+      <main harLayoutContent>
+        <header harLayoutHeader>Workspace</header>
+        <section harLayoutSection>Page content</section>
+        <footer harLayoutFooter>© HarJS</footer>
+      </main>
+    </har-layout>
+  `,
+})
+export class Example {
+  readonly data = data;
+}
+```
+
+`HAR_LAYOUT` holds all of them: `imports: [HAR_LAYOUT]`.
+
+## Usage
+
+Four ways to place the regions. Copy the snippet that matches the preview.
+
+### Header / content / footer
+
+No sider. Outer `har-layout` stays a column.
+
+<Example file="layout/layout/structure-top" />
+
+### Header + left sider
+
+Header is full width. Nest a `har-layout` under it so the sider and content sit **side by side**.
+
+<Example file="layout/layout/structure-header-sider" />
+
+### Header + right sider
+
+Same as above. Put the sider after the content, or set `position="right"`.
+
+<Example file="layout/layout/structure-header-sider-right" />
+
+### Sider + app column
+
+The sider is a **direct** child of the outer `har-layout`, so that `har-layout` is a row and the sider is full height. Header / content / footer go in a nested `har-layout`.
+
+<Example file="layout/layout/structure-side" />
+
+This last pattern is the usual app shell. A filled example:
+
+<Example file="layout/layout/basic" />
+
+## Examples
+
+### Header-content-footer
+
+Top navigation only. First-level menu lives in the header.
+
+<Example file="layout/layout/header-content-footer" />
+
+### Header-sider
+
+Documentation-site pattern: full-width header, nested sider + content.
+
+<Example file="layout/layout/header-sider" />
+
+### Collapsed sider
+
+`defaultCollapsed` starts the rail narrow. Pin expands it. Hover peeks on desktop. `[(collapsed)]` makes it controlled. Give each shell a unique `name` so pin state does not collide across instances.
+
+<Example file="layout/layout/collapsed" />
+
+### Custom trigger
+
+Hide the pin with `[trigger]="null"` and toggle `collapsed` from a header button.
+
+<Example file="layout/layout/custom-trigger" />
+
+### Collapsible overlay
+
+`mode="overlay"` expands over the content instead of pushing it.
+
+<Example file="layout/layout/overlay" />
+
+### Responsive
+
+Below 768px the sider becomes a drawer. Open it from the header menu button, the backdrop, Escape, or the in-panel close control.
+
+<Example file="layout/layout/responsive" />
+
+### Fixed header
+
+`stickyHeader` (default `true`) keeps the header visible while the section scrolls.
+
+<Example file="layout/layout/fixed-header" />
+
+### Fixed sider
+
+`stickySider` (default `true`) keeps the rail in view beside long content.
+
+<Example file="layout/layout/fixed-sider" />
+
+### Header actions
+
+Leading content, such as the title and search, goes inside the header. Trailing controls, such as notifications and the account menu, go in a template passed to `actions`. On narrow widths search collapses to an icon.
+
+<Example file="layout/layout/header-actions" />
+
+### Full width section
+
+`fullWidth` or `maxWidth` on `harLayoutSection`.
+
+<Example file="layout/layout/full-width" />
+
+### Theme colors
+
+`theme` sets background, border, text, and lock-button tokens per region.
+
+<Example file="layout/layout/theme" />
+
+### Selected menu colors
+
+Selected styles come from `harMenu` `theme.selected`. Put `harMenu` inside `harLayoutSider` so labels follow the expanded state.
+
+<Example file="layout/layout/selected-colors" />
+
+## Accessibility
+
+The sider is an `aside` labeled “Main navigation”. The pin control is a real button with `aria-pressed`. The logo is a button only when `logo.onClick` is set. Overlay mode: hamburger in the header, Escape, backdrop click, and an in-panel close button. `prefers-reduced-motion: reduce` turns off width and transform transitions. Header-content-footer has no sider, so the hamburger is omitted.
+
+## API
+
+### har-layout
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | — | Storage key segment. Omit to use the global menu-lock key. |
+| `hasSider` | `boolean` | auto | Force row layout. Omit to detect a direct `harLayoutSider`. Set it when the sider is inside your own component. |
+| `siderWidth` | `number \| string` | `280` | Expanded sider width |
+| `collapsedWidth` | `number \| string` | `4.85rem` | Collapsed sider width |
+| `headerHeight` | `number \| string` | `4.5rem` | Sticky header / logo row height |
+| `stickyHeader` | `boolean` | `true` | Sticky header |
+| `stickySider` | `boolean` | `true` | Sticky sider |
+| `theme` | `ILayoutTheme` | — | Region color tokens |
+| `slots` | `ILayoutSlots` | — | Extra class/style per region |
+| `config.locale` | `string` | `"tr"` | Language of the button names in `harLayoutHeader` and `harLayoutSider`: `tr`, `en`. Nested layouts inherit it. |
+
+### aside[harLayoutSider]
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `logo` | `{ default?, mini?, onClick? }` | — | Expanded / collapsed logo |
+| `footer` | `string \| TemplateRef` | — | Sider footer. Omitted when empty. |
+| `defaultCollapsed` | `boolean` | `false` | Uncontrolled start. Storage wins on refresh. |
+| `[(collapsed)]` | `boolean` | — | Controlled rail. `true` is narrow. |
+| `collapsible` | `boolean` | `true` | Show the pin control on desktop |
+| `trigger` | `string \| TemplateRef \| null` | — | Custom pin control. `null` hides it. |
+| `mode` | `"push" \| "overlay"` | `"push"` | Overlay expands over content |
+| `width` | `number \| string` | — | Local width override |
+| `collapsedWidth` | `number \| string` | — | Local collapsed override |
+| `position` | `"left" \| "right"` | `"left"` | Edge; also used for the overlay |
+| `reverseArrow` | `boolean` | `false` | Flip the pin chevron (right sider flips by default) |
+
+### header[harLayoutHeader]
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `actions` | `string \| TemplateRef` | — | Trailing actions |
+| `menuButton` | `boolean` | `true` | Overlay hamburger when a sider exists. Hide it if you drive collapse from a custom control. |
+
+### Layout.Content / Section / Footer
+
+`main[harLayoutContent]` is the main column. `section[harLayoutSection]` takes `fullWidth` and `maxWidth`. `footer[harLayoutFooter]` is the page footer. Header, Content, and Footer can be direct children of `har-layout` when there is no sider.

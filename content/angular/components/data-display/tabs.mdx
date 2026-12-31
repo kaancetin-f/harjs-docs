@@ -1,0 +1,97 @@
+---
+title: Tabs
+description: Switch between named panels. Persist the active tab, add icons, and choose a layout variant.
+---
+
+Tabs takes a `name` (used as the session-storage key) and a `tabs` array of title + content. `variant` sets the chrome. `orientation="vertical"` stacks the list. Pass `icon` on a tab for a leading (or trailing) mark. On narrow widths the list scrolls with edge fades and chevron controls.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarTabs } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarTabs],
+  template: `
+    <har-tabs
+      name="workspace"
+      [tabs]="[
+        { title: 'Overview', content: '…' },
+        { title: 'Activity', content: '…' },
+      ]"
+    />
+    <har-tabs name="nav" variant="segmented" orientation="vertical" [tabs]="tabs" />
+  `,
+})
+export class Example {
+  readonly tabs = [{ title: "Overview", content: "…" }];
+}
+```
+
+## Usage
+
+The default is `underline`. The active index is stored in `sessionStorage` under the current path and `name`, unless you bind it with `[(activeTab)]`.
+
+<Example file="data-display/tabs/basic" />
+
+## Examples
+
+### Icons
+
+`icon.element`, an icon name or a template reference, sits before the title. Set `icon.position` to `"end"` to place it after.
+
+<Example file="data-display/tabs/icons" />
+
+### Template content
+
+Leave out the `content` of the tabs and pass one template to the `content` of `har-tabs` when a panel needs components. It receives the tab and its `index`. `[(activeTab)]` holds the active index.
+
+<Example file="data-display/tabs/slot" />
+
+### Variants
+
+`underline`, `pill`, `segmented`, `folder`, and `minimal`.
+
+<Example file="data-display/tabs/variants" />
+
+### Vertical
+
+`orientation="vertical"` puts the list on the left. Underline becomes a side mark; folder connects on the left edge.
+
+<Example file="data-display/tabs/vertical" />
+
+### Closable
+
+`config.canBeClosed` shows a close control. Keep the tab list in a `signal` and remove the index that `(close)` gives you.
+
+<Example file="data-display/tabs/closable" />
+
+### Disabled
+
+`disabled` on a tab skips click and keyboard. Arrow keys move past it.
+
+<Example file="data-display/tabs/disabled" />
+
+### Responsive overflow
+
+When the tab list is wider than its container, soft edge fades and circular chevrons appear. The controls scroll the list by roughly one viewport — they do not change the active tab. You can also drag the list on pointer devices.
+
+<Example file="data-display/tabs/responsive" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `name` | `string` | — |
+| `tabs` | `{ title: string; content?: string \| TemplateRef; icon?: { element: Icons \| TemplateRef; position?: "start" \| "end" }; disabled?: boolean; config?: { canBeClosed?: boolean } }[]` | `[]` |
+| `[(activeTab)]` | `number`, index of the active tab | — |
+| `defaultActiveTab` | `number` | `0` |
+| `variant` | `"underline" \| "pill" \| "segmented" \| "folder" \| "minimal"` | `"underline"` |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `(close)` | `number`, index of the tab | — |
+| `config.locale` | `string` (names of the scroll and close buttons: `tr`, `en`) | `"tr"` |
+| `content` | `TemplateRef`, content of each tab that has no `content`. Context: `let-tab`, `let-index="index"`. | — |
+
+`name` is required. With `[(activeTab)]` the component is controlled and `sessionStorage` does not override it. Arrow keys move between tabs; `Home` / `End` jump to the ends. Overflow chevrons scroll the list without changing the active tab.

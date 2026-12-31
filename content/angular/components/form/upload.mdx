@@ -1,0 +1,116 @@
+---
+title: Upload
+description: Select files, show progress, and surface type or size errors.
+---
+
+Bind the selected files with `[(files)]`. The list also holds the files that failed validation, so users can see and remove them. `(selectionChange)` gives what you need to send: FormData and base64 previews of the valid files, the full list, and whether any file failed validation.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarUpload } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarUpload],
+  template: `
+    <har-upload [(files)]="files" text="Upload files" multiple />
+    <har-upload [(files)]="files" type="grid" text="Upload files" multiple />
+    <har-upload [(files)]="files" type="dropzone" text="Drop files here" multiple />
+  `,
+})
+export class Example {
+  readonly files = signal<File[]>([]);
+}
+```
+
+## Usage
+
+<Example file="form/upload/basic" />
+
+## Examples
+
+### List
+
+The default `type="list"` stacks each file with its name, size, and type. Download, preview, and remove sit on the right of each row.
+
+<Example file="form/upload/files" />
+
+### Grid
+
+`type="grid"` lays the same file cards out in a row. Grid defaults `direction` to `"row"`.
+
+<Example file="form/upload/grid" />
+
+### Direction
+
+`direction` controls list flow. `column` is the default for `list`. `row` sits cards side by side.
+
+<Example file="form/upload/direction" />
+
+### Dropzone
+
+`type="dropzone"` is a drag-and-drop surface. `allowedTypes` and `maxSize` show on the empty state.
+
+<Example file="form/upload/dropzone" />
+
+With files selected, the dropzone shows a preview. Click a file in the list to switch.
+
+<Example file="form/upload/dropzone-files" />
+
+### Allowed types
+
+`allowedTypes` filters the file picker and rejects anything else. Invalid files stay in the list with an error. They are part of `[(files)]`, but `(selectionChange)` leaves them out of FormData and base64.
+
+<Example file="form/upload/allowed-types" />
+
+### Max size
+
+`maxSize` is in megabytes. Files over the limit stay visible with a size error.
+
+<Example file="form/upload/max-size" />
+
+### Progress
+
+Pass `[request]` to run the upload yourself. Call `onProgress`, `onSuccess`, or `onError` to drive the per-file bar. `invoice-fail.pdf` below errors on purpose.
+
+<Example file="form/upload/progress" />
+
+### Sizes
+
+`size` changes the trigger button height. The default is `md`.
+
+<Example file="form/upload/sizes" />
+
+### Disabled
+
+<Example file="form/upload/disabled" />
+
+### Validation
+
+`validation.text` shows an error message under the control and paints the trigger red. Clear it when the value is valid.
+
+<Example file="form/upload/validation" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `text` | `string` | — |
+| `[(files)]` | `File[]` | — |
+| `(selectionChange)` | `{ formData: FormData; files: File[]; base64: string[]; isInvalidFileExist: boolean }` | — |
+| `type` | `"list" \| "grid" \| "dropzone"` | `"list"` |
+| `multiple` | `boolean` | — |
+| `direction` | `"row" \| "column"` | `"column"` (`"row"` for `grid`) |
+| `allowedTypes` | `MimeTypes[]` | — |
+| `maxSize` | `number` | — |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `color` | `"primary" \| "blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"primary"` |
+| `fullWidth` | `boolean` | — |
+| `progress` | `Record<fileName, { percent: number; status?: "ready" \| "uploading" \| "success" \| "error" }>` | — |
+| `request` | `(options: { file; onProgress; onSuccess; onError }) => void \| Promise<void>` | — |
+| `disabled` | `boolean` | — |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+
+`text` is required. `maxSize` is megabytes. In `(selectionChange)`, `files` is the full selected list; FormData and `base64` contain only files that passed `allowedTypes` and `maxSize`. `isInvalidFileExist` is `true` when at least one selected file failed that check.

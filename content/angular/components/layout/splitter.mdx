@@ -1,0 +1,181 @@
+---
+title: Splitter
+description: Divide an area into panels that users resize by dragging the handle between them.
+---
+
+Put `har-splitter-panel` elements inside a `har-splitter`; the handles between them are added for you. Limits and starting sizes belong to each panel's `config`, and everything about the handles is under the Splitter's own `config`.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarSplitter, HarSplitterPanel } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarSplitter, HarSplitterPanel],
+  template: `
+    <har-splitter style="height: 240px">
+      <har-splitter-panel [config]="{ defaultSize: 30, minSize: 20 }">A</har-splitter-panel>
+      <har-splitter-panel>B</har-splitter-panel>
+    </har-splitter>
+  `,
+})
+export class Example {}
+```
+
+`HAR_SPLITTER` holds both: `imports: [HAR_SPLITTER]`.
+
+## Usage
+
+Panels without a `defaultSize` share the free space equally. The Splitter fills its parent, so give it or its parent a height.
+
+<Example file="layout/splitter/basic" />
+
+## Examples
+
+### Vertical
+
+`orientation="vertical"` stacks the panels.
+
+<Example file="layout/splitter/vertical" />
+
+### Multiple panels
+
+When a panel reaches its limit, dragging continues with the next one.
+
+<Example file="layout/splitter/multiple" />
+
+### Minimum and maximum size
+
+`config.minSize` and `config.maxSize` limit a panel. The first panel's maximum of 60% also keeps the second one at 40% or more.
+
+<Example file="layout/splitter/limits" />
+
+### CSS units
+
+A number is a percentage. Sizes also accept `px`, `rem`, `vw` and `vh`. A panel sized with one of these keeps its size when the container resizes, and the other panels absorb the change.
+
+<Example file="layout/splitter/units" />
+
+### Collapsible
+
+With `config.collapsible`, a panel dragged halfway past its `minSize` snaps to `collapsedSize`, which is `0` by default. `(collapse)` on the panel reports the change. A template reference to the Splitter can `collapse`, `expand` or `toggle` the panels by their order. In a component inside the Splitter, `useSplitter` does the same and also tells which panels are collapsed.
+
+<Example file="layout/splitter/collapsible" />
+
+### Controlled
+
+Bind the sizes with `[(sizes)]`. They follow the order of the panels on screen.
+
+<Example file="layout/splitter/controlled" />
+
+### Nested
+
+Use `variant="borderless"` on the inner Splitter so its border does not double.
+
+<Example file="layout/splitter/nested" />
+
+### Handle
+
+`config.handle` hides the line or the grip, or replaces the grip with your own icon, passed as a template reference.
+
+<Example file="layout/splitter/handle" />
+
+### Colors
+
+`color` paints the handle while it is hovered, focused or dragged.
+
+<Example file="layout/splitter/colors" />
+
+### Disabled
+
+`config.resizable: false` turns off the handles next to a panel. `disabled` turns off every handle in the Splitter.
+
+<Example file="layout/splitter/disabled" />
+
+### Reset on double click
+
+With `config.resetOnDoubleClick`, double-clicking a handle returns all panels to their `defaultSize`.
+
+<Example file="layout/splitter/reset" />
+
+### Remembering sizes
+
+Save the sizes on `(resizeEnd)`, which fires once per drag, and pass them back through `[(sizes)]`.
+
+<Example file="layout/splitter/storage" />
+
+### Showing and hiding panels
+
+Render a panel with `(if)` and give it an `id`. The others fill its place, and it comes back in proportion to its previous size.
+
+<Example file="layout/splitter/conditional" />
+
+### Adding and removing panels
+
+Render the panels with `(for)` and `track` a stable value, so the remaining ones keep their proportions.
+
+<Example file="layout/splitter/dynamic" />
+
+## Accessibility
+
+Each handle is a focusable `separator` that exposes the size and limits of the panel before it. Its name comes from the locale; change it with `config.texts.handle`. The content of a panel collapsed to `0` leaves the tab order.
+
+| Key | Action |
+| --- | --- |
+| `←` `→` or `↑` `↓` | Move the handle by `config.keyboardStep` |
+| `Shift` + arrow | Move it ten times as far |
+| `Home` `End` | Shrink or grow the panel before the handle to its limit |
+| `Enter` | Collapse or expand the collapsible panel next to the handle |
+
+## Best practices
+
+- Set a `minSize` wherever a panel's content becomes unreadable when narrow.
+- Give a collapsible panel a `minSize`. Without one there is no point to snap from.
+- With fewer or more panels on screen, `sizes` changes length too. Keep that in mind when you store it.
+
+## API
+
+### har-splitter
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `variant` | `"outlined" \| "borderless"` | `"outlined"` |
+| `color` | `Color` | `"primary"` |
+| `border` | `{ radius }` | `{ radius: "8" }` |
+| `disabled` | `boolean` | `false` |
+| `[(sizes)]` | `SplitterSize[]` | — |
+| `(resizeStart)` | `SplitterSize[]` | — |
+| `(resizeEnd)` | `SplitterSize[]` | — |
+| `config.handle.line` | `boolean` | `true` |
+| `config.handle.grip` | `boolean \| TemplateRef` | `true` |
+| `config.keyboardStep` | `SplitterSize` | `1` |
+| `config.resetOnDoubleClick` | `boolean` | `false` |
+| `config.texts.handle` | `string \| ((index: number) => string)` | from locale |
+| `config.locale` | `string` | `"tr"` |
+
+`SplitterSize` is a number (percentage) or a string such as `"25%"`, `"240px"`, `"15rem"`, `"20vw"` or `"30vh"`.
+
+### har-splitter-panel
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `id` | `string`, keeps the size of a panel that is hidden and shown again | — |
+| `(collapse)` | `boolean` | — |
+| `config.defaultSize` | `SplitterSize` | equal share |
+| `config.minSize` | `SplitterSize` | `0` |
+| `config.maxSize` | `SplitterSize` | `100` |
+| `config.collapsible` | `boolean` | `false` |
+| `config.collapsedSize` | `SplitterSize` | `0` |
+| `config.resizable` | `boolean` | `true` |
+
+### useSplitter
+
+| Field | Type |
+| --- | --- |
+| `sizes` | `Signal<SplitterSize[]>` |
+| `collapsed` | `Signal<boolean[]>` |
+| `collapse` `expand` `toggle` | `(index: number) => void` |
+| `reset` | `() => void` |

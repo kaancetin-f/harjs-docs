@@ -1,0 +1,275 @@
+---
+title: Input
+description: Collect text, compose addons, or use specialized decimal, phone, and PIN fields.
+---
+
+Input is a styled text field. Compose prefixes and suffixes with `har-input-addon-before` and `har-input-addon-after`, place icons with `har-input-icon`, or switch to `har-input-pin`, `har-input-decimal`, `har-input-formatted-decimal`, `har-input-phone`, and `har-input-tags`. `HAR_INPUT` holds the field and all its parts. Bind the text with `[(value)]`, or use `ngModel` and `formControl`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import {
+  HarInput,
+  HarInputAddonAfter,
+  HarInputAddonBefore,
+  HarInputPin,
+  HarInputTags,
+  HarInputTextarea,
+} from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarInput, HarInputAddonAfter, HarInputAddonBefore, HarInputPin, HarInputTags, HarInputTextarea],
+  template: `
+    <har-input [(value)]="email" label="Email" placeholder="name@example.com" />
+    <har-input placeholder="website">
+      <har-input-addon-before>https://</har-input-addon-before>
+      <har-input-addon-after>.com</har-input-addon-after>
+    </har-input>
+    <har-input-textarea [(value)]="message" label="Message" />
+    <har-input-pin [(value)]="code" [character]="4" />
+    <har-input-tags [(value)]="tags" label="Skills" />
+  `,
+})
+export class Example {
+  readonly email = signal("");
+  readonly message = signal("");
+  readonly code = signal("");
+  readonly tags = signal<string[]>([]);
+}
+```
+
+`imports: [HAR_INPUT]` brings all of them at once.
+
+## Usage
+
+The design system has three text fields. **Standard** keeps `label` fixed above the field; add `required` to show the marker.
+
+<Example file="form/input/basic" />
+
+## Examples
+
+### Floating label
+
+Without `label`, the `placeholder` becomes a floating label that moves up when the field has focus or a value.
+
+<Example file="form/input/floating" />
+
+### Textarea
+
+`har-input-textarea` is the multi-line field. It takes `label`, `required` and `validation` like Input.
+
+<Example file="form/input/textarea" />
+
+### Password
+
+`type="password"` adds an eye button on the right that shows or hides the value (`config.passwordToggle: false` turns it off). Put a lock icon on the left with `har-input-icon`.
+
+<Example file="form/input/password" />
+
+### Sizes
+
+`size` changes the field height. The default is `md`.
+
+<Example file="form/input/sizes" />
+
+### Icons
+
+`har-input-icon` sits inside the field. Set `position` to `"start"` or `"end"`.
+
+<Example file="form/input/icons" />
+
+### Addons
+
+`har-input-addon-before` and `har-input-addon-after` attach text prefixes and suffixes. They share the field height and join the corners.
+
+<Example file="form/input/addons" />
+
+### With Button
+
+Put a `harButton` in an addon for search, submit, or copy actions. The addon goes transparent so the button sits flush with the field.
+
+<Example file="form/input/addon-button" />
+
+### With Select
+
+Put a `har-select` in an addon for protocols, currencies, or units. Disable `config.clear` when the prefix should stay compact.
+
+<Example file="form/input/addon-select" />
+
+### Disabled
+
+`disabled` prevents editing and mutes the field.
+
+<Example file="form/input/disabled" />
+
+### Validation
+
+`validation.text` shows an error message and paints the field red. Clear it when the value is valid. With `validation.scrollTo` the page scrolls to the field when the message appears; if several fields fail together, it scrolls to the first one.
+
+<Example file="form/input/validation" />
+
+## Input.Pin
+
+`har-input-pin` renders a row of boxes for OTP-style entry. `character` is the number of digits.
+
+<Example file="form/input/pin" />
+
+## Input.Decimal
+
+`har-input-decimal` accepts locale-aware decimal input and emits a normalized value with `.` as the decimal separator.
+
+<Example file="form/input/decimal" />
+
+## Input.FormattedDecimal
+
+`har-input-formatted-decimal` formats the value with locale grouping while typing (`1.234,56` in `tr-TR`). `[(value)]` still holds a normalized number string. Use `digits` to lock fraction length.
+
+<Example file="form/input/formatted-decimal" />
+
+## Input.Phone
+
+`har-input-phone` formats a phone number. Pass `options` for the country select. `[(value)]` holds the number and `[(option)]` holds the selected country code.
+
+<Example file="form/input/phone" />
+
+## Input.Tags
+
+`har-input-tags` collects a list of short values as a `string[]`. Type and press `Enter` or a comma to add a tag; pasted text is split at the delimiter. The arrow keys select tags, `Backspace` and `Delete` remove them, and with `config.editable` a double-click or `Enter` edits the selected tag. Use `max`, `sanitize` and `validate` to limit what is accepted.
+
+<Example file="form/input/tags" />
+
+### Limits
+
+`max` is the number of tags and `maxLength` is the number of characters in one tag. Text over a limit is not added. It stays in the field so the user can fix it.
+
+<Example file="form/input/tags-limit" />
+
+### Validate
+
+`validate` returns `false` for a value that must not be added. `(reject)` receives the value with the reason, so you can show a message.
+
+<Example file="form/input/tags-validate" />
+
+### Add on blur
+
+`config.blur` decides what happens to unfinished text when the field loses focus: `"add"` adds it as a tag, `"clear"` removes it. `config.delimiter` changes the separator, here to a semicolon.
+
+<Example file="form/input/tags-blur" />
+
+## API
+
+### har-input
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `label` | `string` (fixed label above the field; without it the placeholder floats) | — |
+| `required` | `boolean` (shows the `*` marker next to the label) | — |
+| `config.passwordToggle` | `boolean` (eye button for `type="password"`) | `true` |
+| `config.locale` | `string` (eye button label) | `"tr"` |
+| `variant` | `"outlined"` (design system). `filled`, `dashed`, `borderless` remain for compatibility. | `"outlined"` |
+| `color` | `"blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"gray"` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `border.radius` | `"0" \| "2" \| "4" \| "6" \| "8" \| "12" \| "16" \| "20" \| "40" \| "full"` | `"4"` |
+| `placeholder` | `string` | — |
+| `[(value)]` | `string \| number` | — |
+| `defaultValue` | `string \| number` (start value without `[(value)]`) | — |
+| `upperCase` | `boolean` | — |
+| `disabled` | `boolean` | — |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+| `type`, `name`, `id`, `autocomplete`, `inputMode`, `maxLength`, `tabIndex` | as on `<input>` | — |
+| `readOnly`, `autofocus` | `boolean` | — |
+| `attributes` | `Record<string, string \| number \| boolean \| null>`, any other attribute of the inner `<input>` | — |
+
+Icons and addons go inside `har-input`. `aria-*` attributes go to the inner `<input>`. A template reference gives `inputElement`, `focus()` and `select()`.
+
+### har-input-textarea
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(value)]` | `string` | — |
+| `defaultValue` | `string` | — |
+| `label` | `string` | — |
+| `required` | `boolean` | — |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+
+Other attributes of the `<textarea>`, such as `rows`, go in `attributes`.
+
+### Input.AddonBefore / Input.AddonAfter
+
+Holds text, a button, `har-select`, or another field. Controls inside the addon sit flush with the input.
+
+### har-input-icon
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `position` | `"start" \| "end"` | — |
+| `clickable` | `boolean`, set it when the icon is a button | `false` |
+
+### har-input-pin
+
+Accepts the same inputs as `har-input`, plus `character`.
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `character` | `number` | — |
+| `[(value)]` | `string`, the digits of all boxes | — |
+
+### har-input-decimal
+
+Accepts the same inputs as `har-input`. `[(value)]` holds a normalized decimal string.
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `locale` | `string` | `"tr-TR"` |
+
+### har-input-formatted-decimal
+
+Accepts the same inputs as `har-input`. Displays grouped digits, while `[(value)]` holds a normalized decimal string.
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `locale` | `string` | `"tr-TR"` |
+| `digits` | `{ minimum?: number; maximum?: number }` | `{ minimum: 0; maximum: 2 }` |
+
+### har-input-phone
+
+Accepts the same inputs as `har-input`.
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(value)]` | `string \| number` | — |
+| `[(option)]` | `string` (country code, such as `+90`) | — |
+| `options` | `{ value: string \| number \| null; text: string }[]` | — |
+
+### har-input-tags
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `label` | `string` | — |
+| `[(value)]` | `string[]` | — |
+| `defaultValue` | `string[]` | `[]` |
+| `[(inputValue)]` | `string` (controls the typed text) | — |
+| `defaultInputValue` | `string` | `""` |
+| `max` | `number` | — |
+| `maxLength` | `number` (characters per tag) | — |
+| `sanitize` | `(value: string) => string` | trims the text |
+| `validate` | `(value: string, tags: string[]) => boolean` (`tags` are the other tags) | — |
+| `(reject)` | `{ value: string; reason: "max" \| "duplicate" \| "invalid" }` | — |
+| `(highlighted)` | `{ index: number; value: string } \| undefined` | — |
+| `tag` | `{ variant, color, size, border, icon }` or `(value, index) => …` | `outlined`, `primary` |
+| `config.delimiter` | `string \| RegExp` | `","` |
+| `config.paste` | `boolean` | `true` |
+| `config.blur` | `"add" \| "clear"` | — |
+| `config.duplicates` | `boolean` | `false` |
+| `config.overflow` | `boolean` | `false` |
+| `config.editable` | `boolean` | `false` |
+| `config.clear` | `boolean` (clear all button) | `true` |
+| `config.locale` | `string` (button labels and announcements) | `"tr"` |
+| `name` | `string` (one form value per tag) | — |
+| `required` | `boolean` | — |
+| `disabled`, `readOnly` | `boolean` | — |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+
+`variant`, `color`, `size`, `border`, `upperCase` and `placeholder` work as in `har-input`. Other attributes of the text field go in `attributes`. Addons and `har-input-icon` are not supported.

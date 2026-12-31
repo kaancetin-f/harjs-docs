@@ -1,0 +1,80 @@
+---
+title: Tour
+description: Highlight page elements in sequence. Drive it with [(open)] and [(currentStep)]. Skip and Finish can persist a one-time run in localStorage.
+---
+
+Tour is a guided overlay. Each step targets a DOM node with a CSS selector, an element or a getter. The active target is spotlighted; title, description, and navigation sit in a panel. Bind it with `[(open)]`, the same way as Modal. `[(currentStep)]` is optional: with it the parent owns the step index.
+
+Modal and Popover are general overlays. Tooltip is a hover hint. Steps is an in-page process control. Tour walks existing UI.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarButton, HarTour } from "@harjs/angular-ui";
+
+const steps = [
+  { target: "#search", title: "Search", description: "Filter the workspace." },
+  { target: "#create", title: "Create", description: "Start a new record." },
+];
+
+@Component({
+  selector: "app-example",
+  imports: [HarButton, HarTour],
+  template: `
+    <button harButton (click)="open.set(true)">Start tour</button>
+    <har-tour [(currentStep)]="step" [(open)]="open" [steps]="steps" />
+  `,
+})
+export class Example {
+  readonly open = signal(false);
+  readonly step = signal(0);
+  readonly steps = steps;
+}
+```
+
+## Usage
+
+`steps` is required. `target` is a selector string, a template reference such as `#create`, or a function that returns the element. First step hides Previous. Last step replaces Next with Finish. Skip stays available until the last step. Escape dismisses the tour like Modal, unless `disableCloseOnEsc` is set.
+
+<Example file="data-display/tour/basic" />
+
+## Once
+
+Pass `name` to record Skip and Finish in `localStorage` under `har-tour::${name}`. Uncontrolled tours with `config.once` (default `true`) do not auto-open after that. With `[(open)]` you can still replay the tour.
+
+<Example file="data-display/tour/once" />
+
+## Missing target
+
+If a selector does not match, Tour does not throw. The overlay stays up and the panel is centered. Next and Previous still move between steps.
+
+<Example file="data-display/tour/missing" />
+
+## Scroll into view
+
+When the target sits outside the viewport, or inside a nested `overflow` sheet, Tour scrolls each scroll parent so the target is centered in that sheet, then measures the spotlight.
+
+<Example file="data-display/tour/scroll" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `steps` | `{ target: string \| (() => Element \| null); title?: string; description?: string; placement?: "top" \| "right" \| "bottom" \| "left" }[]` | — |
+| `[(open)]` | `boolean` | — |
+| `[(currentStep)]` | `number`, index of the step | — |
+| `(skip)` | `void` | — |
+| `(finish)` | `void` | — |
+| `name` | `string` | — |
+| `disableCloseOnEsc` | `boolean` | `false` |
+| `labels.next` | `string` | locale |
+| `labels.previous` | `string` | locale |
+| `labels.skip` | `string` | locale |
+| `labels.finish` | `string` | locale |
+| `labels.step` | `string` | locale |
+| `config.once` | `boolean` | `true` |
+| `config.locale` | `string` | `"tr"` |
+| `config.padding` | `number` | `8` |
+
+`steps` is required. When `open` is omitted, Tour auto-opens after mount unless `name` is set and already seen. The step index is 0-based. `placement` is a hint; the panel flips when that side does not fit. The overlay portals to `document.body`. Role is `"dialog"` with `aria-modal`.

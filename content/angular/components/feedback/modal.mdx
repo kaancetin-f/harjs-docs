@@ -1,0 +1,79 @@
+---
+title: Modal
+description: A centered dialog for focused work. Control it with [(open)]. The header close control is always present. Footer is optional.
+---
+
+Modal is a centered overlay portaled to `document.body`. Bind it with `[(open)]`, the same way as Drawer. Default `size` is `"lg"`. Escape and backdrop click close it unless you opt out. Focus moves into the dialog on open and returns to the trigger on close. Body scroll locks while it is open.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarButton, HarModal } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarButton, HarModal],
+  template: `
+    <button harButton (click)="open.set(true)">Open</button>
+    <har-modal [(open)]="open" title="Release notes">Sprint 24 is on track.</har-modal>
+  `,
+})
+export class Example {
+  readonly open = signal(false);
+}
+```
+
+## Usage
+
+The default size is `lg` (640px). The example below uses `md` so the preview stays readable. `description` sits under the title and sets `aria-describedby`.
+
+<Example file="feedback/modal/basic" />
+
+## Examples
+
+### Size
+
+`xs`–`2xl` are fixed widths. `full` fills the viewport minus padding. Default is `lg`. Below `768px`, every size except `full` stretches to the overlay padding.
+
+<Example file="feedback/modal/size" />
+
+### Footer
+
+`footer` sits under the body; pass a template reference. Put actions there, typically Cancel and a primary Button.
+
+<Example file="feedback/modal/footer" />
+
+### Close behavior
+
+`disableCloseOnBackdrop` and `disableCloseOnEsc` keep the overlay up until the header close control, or your own button, closes it. The close control renders even without a `title`.
+
+<Example file="feedback/modal/close" />
+
+### Confirm close
+
+`closePopover` wraps the header close control in a Popover. Set `open` to `false` in its `onConfirm`. Button labels go through `config.buttons`. Escape closes the Popover first.
+
+<Example file="feedback/modal/close-popover" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(open)]` | `boolean` | — |
+| `title` | `string` | — |
+| `description` | `string` | — |
+| `footer` | `string \| TemplateRef` | — |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "full"` | `"lg"` |
+| `border.radius` | `"0" \| "2" \| "4" \| "6" \| "8" \| "12" \| "16" \| "20" \| "40" \| "full"` | `"4"` |
+| `(close)` | `void` | — |
+| `closePopover` | `{ title?: string; message?: string; content?: string \| TemplateRef; onConfirm?: (confirm: boolean) => void; config?: { buttons?: { okay?: string; cancel?: string }; locale?: string }; windowBlur?: boolean; fullWidth?: boolean }` | — |
+| `disableCloseOnBackdrop` | `boolean` | `false` |
+| `disableCloseOnEsc` | `boolean` | `false` |
+| `config.freeContent` | `boolean` | `false` |
+| `config.keepMounted` | `boolean` | `false` |
+| `config.locale` | `string` (name of the close button: `tr`, `en`) | `"tr"` |
+| `panelClass` | `string` | — |
+| `panelStyle` | `Record<string, string \| number>` | — |
+
+The dialog is portaled to `document.body`, so style it with `panelClass` and `panelStyle`. `role` and `aria-*` go to the dialog. `role` defaults to `"dialog"` with `aria-modal`. The dialog unmounts after the close animation unless `config.keepMounted` is set.

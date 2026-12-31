@@ -1,0 +1,104 @@
+---
+title: Select
+description: Choose one or more options from a list.
+---
+
+Select is a searchable dropdown. Options use `{ value, text }`. Bind the selection with `[(value)]`: single mode uses `Option | undefined`; multiple mode uses `Option[]`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarSelect } from "@harjs/angular-ui";
+import type { Option } from "@harjs/angular-ui/types";
+
+const options: Option[] = [
+  { value: "ts", text: "TypeScript" },
+  { value: "go", text: "Go" },
+];
+
+@Component({
+  selector: "app-example",
+  imports: [HarSelect],
+  template: `
+    <har-select [(value)]="language" placeholder="Language" [options]="options" />
+    <har-select [(value)]="languages" multiple placeholder="Languages" [options]="options" />
+  `,
+})
+export class Example {
+  readonly options = options;
+  readonly language = signal<Option | undefined>(undefined);
+  readonly languages = signal<Option[]>([]);
+}
+```
+
+## Usage
+
+The design system has three selects. **Standard** selects one value and keeps `label` fixed above the field; `required` adds the marker.
+
+<Example file="form/select/basic" />
+
+## Examples
+
+### Floating label
+
+Without `label`, the `placeholder` is a floating label that moves up once a value is selected or the field has focus.
+
+<Example file="form/select/floating" />
+
+### Sizes
+
+`size` changes the field height. The default is `md`.
+
+<Example file="form/select/sizes" />
+
+### Multiple
+
+**Multiple** selects several values; each one is a chip with its own remove button.
+
+Set `multiple` and bind an `Option[]`. The dropdown includes search and a **Select all** action for the visible options.
+
+<Example file="form/select/multiple" />
+
+### Selection count
+
+`selectionCount` works with `multiple`. The field shows a locale count, for example `3 adet seçim yapılmıştır.` in Turkish, and keeps the selected `Option[]` on `[(value)]`. Search, select all, and the empty state use the same copy. Set `config.locale` to `"en"` or `"tr"` (default `"tr"`).
+
+<Example file="form/select/selection-count" />
+
+### Disabled
+
+`disabled` prevents opening the list and mutes the field.
+
+<Example file="form/select/disabled" />
+
+### Validation
+
+`validation.text` shows an error message and paints the field red. Clear it when the value is valid.
+
+<Example file="form/select/validation" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `options` | `{ value: string \| number \| null; text: string }[]` | — |
+| `[(value)]` | `Option \| undefined` or `Option[]` | — |
+| `multiple` | `boolean` | `false` |
+| `selectionCount` | `boolean` | — |
+| `placeholder` | `string` | — |
+| `label` | `string` (fixed label above the field; without it the placeholder floats) | — |
+| `required` | `boolean` (shows the `*` marker) | — |
+| `variant` | `"outlined"` (design system). `filled`, `dashed`, `borderless` remain for compatibility. | `"outlined"` |
+| `color` | `"blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"gray"` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `disabled` | `boolean` | — |
+| `readOnly` | `boolean` | — |
+| `serverSearch` | `boolean` (turns the built-in filter off; load `options` in `(search)`) | `false` |
+| `(search)` | `string`, the typed text | — |
+| `creatable` | `boolean` (text that is not in the list can be added as a new option) | `false` |
+| `(create)` | `Option`, the added option | — |
+| `config` | `{ clear?: boolean; locale?: string; validation?: { text: "visible" \| "hidden" } }` | `{ clear: true, locale: "tr" }` |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+
+`Option` is `{ value: string | number | null; text: string }`, exported from `@harjs/angular-ui/types`. It also works with `ngModel` and `formControl`, and accepts the styling inputs of Input.

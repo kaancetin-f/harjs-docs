@@ -1,0 +1,111 @@
+---
+title: Wizard
+description: Full-chrome multi-step flows with a sidebar, a complete action, and optional Drawer wrapping. Use it for setup and onboarding, not for in-page steppers or table paging.
+---
+
+Wizard is a linear process with its own chrome: a titled sidebar, a progress header, and Back / Next / Complete. Pass `name` and `steps`. `[(currentStep)]` is optional: with it the parent owns the step index; without it, Wizard keeps the index and restores it from `sessionStorage` keyed by `pathname::name`.
+
+Steps is the lighter sibling — same flow rules, no sidebar chrome. Pagination pages a dataset. Menu and Breadcrumb are navigation, not a process.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarWizard } from "@harjs/angular-ui";
+
+@Component({
+  imports: [HarWizard],
+  template: `
+    <ng-template #content let-step>{{ texts[step.key] }}</ng-template>
+    <har-wizard [(currentStep)]="step" name="onboarding" title="Onboarding" [steps]="steps" [content]="content" />
+  `,
+})
+export class Example {
+  readonly step = signal(0);
+  readonly steps = [
+    { key: "account", title: "Account" },
+    { key: "company", title: "Company" },
+  ];
+  readonly texts: Record<string, string> = { account: "…", company: "…" };
+}
+```
+
+`HAR_WIZARD` holds the wizard and its drawer: `imports: [HAR_WIZARD]`.
+
+## Usage
+
+The `content` template renders the panel of the current step and receives the step, its `index` and the `errors`. Bind `[(currentStep)]` when the flow should stay in sync with the URL or a form store. The sidebar heading uses `title`, then the `Wizard.Title` locale string. The panel heading uses the current step title.
+
+Completed steps in the sidebar are clickable. Future steps are clickable when there is no `validation`.
+
+<Example file="navigation/wizard/basic" />
+
+## Validation
+
+`validation.rules` use 1-based `step` indexes (`1` is the first step). Next — and a click on the immediate next step — check the rules of the current step. Skipping ahead is blocked. Going back does not re-validate. Next and Complete are `loading` while submit runs, so a double click cannot jump two steps.
+
+The `content` template receives `errors`. Read `errors.field` and pass it to the field’s `validation.text`.
+
+<Example file="navigation/wizard/validation" />
+
+## Drawer
+
+`har-wizard-drawer` opens the same flow in a Drawer. `config.locale` goes to Wizard. `config.freeContent` goes to Drawer only — set it so Drawer padding does not wrap the chrome. `size` and `placement` are Drawer props.
+
+On Complete, Wizard clears `sessionStorage` and resets its internal index. If you bind the step with `[(currentStep)]`, reset it on `(completed)`, and close the drawer if you want.
+
+<Example file="navigation/wizard/drawer" />
+
+## Locale
+
+Default copy is Turkish (`config.locale` `"tr"`). Pass `"en"` for English. `title` wins over `Wizard.Title` in the sidebar.
+
+<Example file="navigation/wizard/locale" />
+
+## Empty
+
+An empty `steps` array keeps the chrome and shows the empty copy. An out-of-range step is clamped.
+
+<Example file="navigation/wizard/empty" />
+
+## Accessibility
+
+The sidebar is an ordered list of native buttons. The current item is `aria-current="step"`. Each button’s `aria-label` includes the title and status (`pending` / `in progress` / `completed`). The header track is a `progressbar`. The in-progress spinner rotates unless `prefers-reduced-motion: reduce`. Tab, Enter, and Space move between reachable steps.
+
+<Example file="navigation/wizard/keyboard" />
+
+## Best practices
+
+- Keep `name` stable; it is the `sessionStorage` key with the pathname. Do not reuse a Steps `name` on the same path.
+- Prefer `[(currentStep)]` when the parent already has the index.
+- Put `step: 1` on rules for the first step. Rules are 1-based.
+- Do not skip validation by jumping the sidebar. That is blocked when `validation` is set.
+- Pass `config.locale` in English docs and apps.
+- Pass `config.freeContent` on `har-wizard-drawer`.
+- Reset a step bound with `[(currentStep)]` on `(completed)`.
+
+## API
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | — | Storage key segment. Required. |
+| `steps` | `StepProps[]` | — | `key`, `title`, optional `content` and `icon`. |
+| `title` | `string` | locale `Wizard.Title` | Sidebar heading. Panel uses the current step title first. |
+| `description` | `string` | — | Sidebar supporting copy. |
+| `[(currentStep)]` | `number` | — | Index of the current step, 0-based. Omit for uncontrolled + `sessionStorage`. |
+| `(completed)` | `void` | — | Fires after the last step validates (or immediately when there is no validation). |
+| `validation` | `{ data, rules }` | — | Current-step rules. Future sidebar steps are not skippable. |
+| `config.locale` | `string` | `"tr"` | `tr` / `en` copy. |
+| `content` | `TemplateRef` | — | Panel of each step that has no `content`. Context: `let-step`, `let-index="index"`, `let-errors="errors"`. |
+
+### har-wizard-drawer
+
+All `har-wizard` inputs, plus:
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `[(open)]` | `boolean` | — | Drawer visibility. Required. |
+| `size` | `DrawerSizes` | `"2xl"` | Drawer width. |
+| `placement` | `"left" \| "right"` | `"right"` | Drawer edge. |
+| `config.freeContent` | `boolean` | — | Drawer padding. Wizard does not read this. |
+| `config.locale` | `string` | `"tr"` | Forwarded to Wizard. |

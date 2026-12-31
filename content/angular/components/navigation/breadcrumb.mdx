@@ -1,0 +1,141 @@
+---
+title: Breadcrumb
+description: Hierarchical trail of the current page. Use it to show where the user is and to move back up the tree.
+---
+
+Breadcrumb shows the page’s place in a hierarchy. It is a trail, not a menu. The last item is the current page. Earlier items can be links (`href`) or actions (`onClick`). The layer is a `<nav>` with an ordered list. It does not depend on a router — pass a native `href`, or call `router.navigate` in `onClick`.
+
+Menu is primary navigation. Pagination moves through a dataset. Steps and Wizard move through a process.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarBreadcrumb } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarBreadcrumb],
+  template: `
+    <nav
+      harBreadcrumb
+      [items]="[{ label: 'Home', href: '/home' }, { label: 'Products', href: '/products' }, { label: 'Electronics' }]"
+    ></nav>
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+`items` is required. An empty array renders nothing. A single item is the current page. Default `separator` is `/`.
+
+<Example file="navigation/breadcrumb/basic" />
+
+## Examples
+
+### Current page
+
+The last item is not a link. It receives `aria-current="page"`. `href` and `onClick` on that item are ignored.
+
+<Example file="navigation/breadcrumb/current" />
+
+### Custom separator
+
+Pass a string or a template reference. Separators are decorative and `aria-hidden`.
+
+<Example file="navigation/breadcrumb/separator" />
+
+### Icon
+
+`label` also takes a template reference with an icon and text. Keep a text name next to icon-only marks.
+
+<Example file="navigation/breadcrumb/icon" />
+
+### Clickable items
+
+`href` renders a native `<a>`. The library does not import Angular Router.
+
+<Example file="navigation/breadcrumb/clickable" />
+
+### Action item
+
+`onClick` without `href` renders a button. Use it when the trail is owned by in-app state.
+
+<Example file="navigation/breadcrumb/action" />
+
+### Custom content
+
+`label` accepts a template reference with any content. Keep the crumb short so the trail stays readable.
+
+<Example file="navigation/breadcrumb/custom" />
+
+### Dropdown menu
+
+Pass `menu` on an item for siblings or shortcuts. The chevron opens a list. The crumb itself still navigates.
+
+<Example file="navigation/breadcrumb/menu" />
+
+### Long breadcrumb
+
+`maxItems` collapses the middle. The ellipsis opens a menu of hidden pages so you can jump without expanding the trail.
+
+<Example file="navigation/breadcrumb/long" />
+
+### Responsive
+
+Crumbs wrap. Long labels ellipsis. On narrow viewports the max label width tightens.
+
+<Example file="navigation/breadcrumb/responsive" />
+
+### Real-world
+
+A settings page inside a project.
+
+<Example file="navigation/breadcrumb/real-world" />
+
+## Breadcrumb vs other navigation
+
+| | Breadcrumb | Menu | Pagination | Steps |
+| --- | --- | --- | --- | --- |
+| Purpose | Page hierarchy | Primary navigation | Dataset pages | Process progression |
+| Typical place | Below the header | Sidebar or bar | Below a table | Wizard or onboarding |
+| Current item | Last crumb | Selected item | Active page | Active step |
+
+Do not replace the main nav with a breadcrumb. Do not use it for a linear flow — that is Steps or Wizard.
+
+## Accessibility
+
+The root is `<nav aria-label="Breadcrumb">` with an `<ol>`. The current crumb is `aria-current="page"`. Separators are `aria-hidden`. Links, action buttons, and dropdown triggers are keyboard reachable. Dropdowns are `role="menu"`. Escape and outside click close them. Disabled crumbs stay in the trail and are not activated. `prefers-reduced-motion: reduce` drops the hover transition.
+
+## Best practices
+
+- Use Breadcrumb for hierarchical location, not as the main nav.
+- Keep labels short.
+- Make the current page obvious — leave `href` off the last item.
+- Give keyboard users the same ancestors as pointer users.
+- Collapse long trails with `maxItems`. The ellipsis menu keeps hidden pages reachable.
+- Use `menu` for sibling shortcuts. Do not replace the crumb’s own `href` with the dropdown.
+- Do not hide unique information only inside a breadcrumb.
+- On small screens, keep the trail readable; wrapping and ellipsis are the default.
+
+## API
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `BreadcrumbItem[]` | — | Trail. Last item is the current page. |
+| `separator` | `string \| TemplateRef` | `"/"` | Decorative divider between crumbs. |
+| `maxItems` | `number` | — | Collapse the middle when the trail is longer. The ellipsis opens a menu. Minimum useful value is `2`. |
+| `aria-label` | `string` | `"Sayfa yolu"` | Accessible name of the landmark (`"Breadcrumb"` in `en`). |
+| `config.locale` | `string` | `"tr"` | Language of the landmark and menu button names: `tr`, `en`. |
+
+### Item
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `key` | `string \| number` | Stable key. Do not use the label — duplicates are allowed. |
+| `label` | `string \| TemplateRef` | Visible crumb. |
+| `href` | `string` | Renders an `<a>`. Ignored on the last item and on disabled items. |
+| `onClick` | `(event: MouseEvent) => void` | Action handler. Without `href`, renders a button. Ignored on the last item and on disabled items. |
+| `disabled` | `boolean` | Stays visible, cannot be activated. |
+| `menu` | `BreadcrumbItem[]` | Dropdown of related pages. One level. Ignored on the current item. |

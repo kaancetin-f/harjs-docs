@@ -1,0 +1,84 @@
+---
+title: Text Editor
+description: Rich text editing with an HTML value.
+---
+
+Text Editor is a rich-text field. `[(value)]` holds an HTML string, or an empty string when there is no content. Changes are reported 500 ms after typing stops, and immediately when the editor loses focus.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarTextEditor } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarTextEditor],
+  template: `<har-text-editor [(value)]="value" placeholder="Write something" [height]="200" />`,
+})
+export class Example {
+  readonly value = signal("<p>Hello world</p>");
+}
+```
+
+## Usage
+
+<Example file="form/text-editor/basic" />
+
+## Examples
+
+### Toolbar
+
+`toolbar` defaults to `true` and shows bold, italic, underline, lists, and alignment. Set it to `false` to hide the formatting tools. The resize handle stays.
+
+<Example file="form/text-editor/toolbar" />
+
+### Formatting tools
+
+Pass an array to `toolbar` to choose the tools and their order. `"divider"` separates groups. Headings, quote, strikethrough, link, undo, and redo are available this way.
+
+<Example file="form/text-editor/formatting" />
+
+### Character counter
+
+`config.counter` shows the number of characters. With `max`, the counter turns red when the limit is exceeded. Typing is not blocked, so validate the length when saving.
+
+<Example file="form/text-editor/counter" />
+
+### Mentions
+
+Pass `dynamicList` to open a list when the user types `triggerKey` (default `@`). Filter by typing, move with `↑↓`, select with `Enter`, and close with `Esc`. `(tagged)` receives the items mentioned in the content, including those already in the initial value. `color` paints the inserted mention chip with a design token (`purple` in this example).
+
+<Example file="form/text-editor/mentions" />
+
+## Pasted and loaded content
+
+- HTML passed to `value` is sanitized before it is shown: scripts, event handlers, embedded frames, and unsafe links are removed.
+- Content pasted from Word, Google Docs, or web pages keeps its structure (headings, lists, links, bold) and loses its fonts, colors, and sizes.
+- Sanitize the HTML again on the server before storing or rendering it elsewhere. Client-side cleaning does not protect other pages.
+
+## Accessibility
+
+- The toolbar is a single Tab stop. Move between tools with `←` `→`, `Home`, and `End`.
+- `Ctrl/⌘ + B`, `I`, `U`, and `Z` work in the editor. `Ctrl/⌘ + K` opens the link field when the `link` tool is shown.
+- The resize handle can be focused and moved with `↑` `↓`.
+- `placeholder` names the editing area for screen readers, and `validation.text` is announced as its description.
+
+## API
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `[(value)]` | `string` | — | HTML content. Empty content is `""` |
+| `(tagged)` | the items | — | Items mentioned in the content |
+| `height` | `number` | — | Editor iframe height in px |
+| `placeholder` | `string` | — | Floating label |
+| `variant` | `"filled" \| "outlined" \| "dashed" \| "borderless"` | `"outlined"` | Visual style (`surface` is not supported) |
+| `color` | `"blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"gray"` | Theme color |
+| `border.radius` | radius tokens | `"4"` | Corner radius |
+| `name` | `string` | — | iframe name |
+| `disabled` | `boolean` | — | Disable editing |
+| `toolbar` | `boolean \| TextEditorTool[]` | `true` | `true` shows the default tools, `false` hides the toolbar, an array selects tools: `undo`, `redo`, `heading1`, `heading2`, `heading3`, `bold`, `italic`, `underline`, `strikethrough`, `bulletList`, `numberList`, `quote`, `alignLeft`, `alignCenter`, `alignRight`, `link`, `divider` |
+| `config.counter` | `boolean \| { max?: number }` | — | Character counter with an optional limit |
+| `config.locale` | `string` | `"tr"` | Language of the tool names and messages (`tr`, `en`) |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — | Error message. `scrollTo` scrolls the page to the editor when the message appears |
+| `dynamicList` | `{ render: { display: string; items: object[] }; triggerKey?; color? }` | — | Optional mention list. `display` is the field shown for each item. `color` styles the inserted `@` chip |
