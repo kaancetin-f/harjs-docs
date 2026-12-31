@@ -1,0 +1,112 @@
+---
+title: Tooltip
+description: Short, contextual help on hover or focus. Use it for a hint, not for actions or long content.
+---
+
+Tooltip is a hint, not a panel. The element inside it is the trigger. Hover or keyboard focus opens it. Mouse leave, blur, or Escape closes it. The layer portals to `document.body` and stays inside the viewport. Prefer `top`. It flips to the opposite side when that side does not fit, then to the roomiest side if nothing fits.
+
+Keep the copy short. A tooltip closes as soon as the pointer or focus leaves it, so it cannot hold controls. Popover is the richer sibling: titles, custom content, and confirm actions.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarButton, HarTooltip } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarButton, HarTooltip],
+  template: `
+    <har-tooltip text="This is a tooltip"><button harButton>Hover me</button></har-tooltip>
+    <har-tooltip text="Preferred side: right" direction="right"><button harButton>Right</button></har-tooltip>
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+The content is the trigger. `text` is the copy. A string is one line. An array is a bullet list. Default `direction` is `"top"`. The portal only renders after mount so it is safe with server rendering.
+
+<Example file="feedback/tooltip/basic" />
+
+## Examples
+
+### Directions
+
+`top`, `right`, `bottom`, and `left`. The preferred side is a hint. Collision handling still applies.
+
+<Example file="feedback/tooltip/directions" />
+
+### Long text
+
+Long copy wraps. The layer keeps a max width and stays inside the viewport.
+
+<Example file="feedback/tooltip/long-text" />
+
+### Multiple text
+
+Pass a string array for a bullet list. Use this for a few related hints, not a document.
+
+<Example file="feedback/tooltip/multiple" />
+
+### Button
+
+Wrap a Button when the label needs a short extra hint.
+
+<Example file="feedback/tooltip/button" />
+
+### Icon
+
+Icon-only controls need an accessible name as well as a tooltip. The tooltip is the hint. `aria-label` is the name.
+
+<Example file="feedback/tooltip/icon" />
+
+### Keyboard
+
+Focus opens the tooltip. Blur closes it. Escape dismisses it without bubbling to a parent overlay.
+
+<Example file="feedback/tooltip/keyboard" />
+
+### Responsive
+
+Triggers near the viewport edge flip or clamp so the layer stays on screen. Resize and scroll update the position.
+
+<Example file="feedback/tooltip/responsive" />
+
+## Accessibility
+
+The layer is `role="tooltip"`. While it is open the trigger receives `aria-describedby`. Decorative bullets are `aria-hidden`. Keyboard focus shows the same content as hover. `prefers-reduced-motion: reduce` skips the enter animation.
+
+## Tooltip vs Popover
+
+| | Tooltip | Popover |
+| --- | --- | --- |
+| Purpose | Short hint | Richer, interactive content |
+| Open | Hover or focus | Click |
+| Content | String or bullet list | Title, message, custom nodes, actions |
+| Dismiss | Leave, blur, Escape | Click outside, Escape, confirm |
+
+Use Tooltip for “what is this?”. Use Popover when the user must read more or confirm an action.
+
+## Best practices
+
+- Keep the copy short and tied to the trigger.
+- Do not put primary actions inside a tooltip.
+- Use Popover for long or interactive content.
+- Do not make the tooltip the only way to get the information.
+- Make sure keyboard users can reach the same hint.
+- Avoid covering a screen with many tooltips.
+- Pair icon-only buttons with a tooltip and an accessible name.
+
+## API
+
+| Input | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `string \| string[]` | — | Copy. A string is one line. An array is a bullet list. |
+| `direction` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | Preferred side. Flips when that side does not fit. |
+| `open` | `boolean` | — | Controlled visibility. When set, hover, focus and Escape no longer open or close it. |
+
+The content is the trigger. Hover or focus opens the tooltip.
+
+The layer is portaled to `document.body`.

@@ -1,0 +1,201 @@
+---
+title: Slider
+description: Pick a number or a range by dragging along a track.
+---
+
+Slider selects one value, or several with `multiple`. The value, label and look are inputs; the scale, marks, thumb, formatting and texts are under `config`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarSlider } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarSlider],
+  template: `
+    <har-slider [(value)]="volume" label="Volume" />
+    <har-slider [(value)]="price" multiple label="Price" [config]="{ max: 1000, step: 10 }" />
+  `,
+})
+export class Example {
+  readonly volume = signal(40);
+  readonly price = signal([200, 600]);
+}
+```
+
+## Usage
+
+The scale runs from `0` to `100` in steps of `1`. Without a visible `label`, give it an `aria-label`.
+
+<Example file="form/slider/basic" />
+
+## Examples
+
+### Sizes
+
+<Example file="form/slider/sizes" />
+
+### Variants
+
+`outlined` has a white thumb with a colored border. `filled` colors the thumb and tints the track.
+
+<Example file="form/slider/variants" />
+
+### Colors
+
+<Example file="form/slider/colors" />
+
+### Label and value
+
+`config.showValue` puts the value across from the label. `config.format` changes how it is written, both on screen and for screen readers.
+
+<Example file="form/slider/value" />
+
+### Range
+
+With `multiple`, `[(value)]` holds an array and every value gets its own thumb.
+
+<Example file="form/slider/range" />
+
+### Minimum distance
+
+`config.thumb.minSteps` keeps the thumbs at least that many steps apart.
+
+<Example file="form/slider/min-steps" />
+
+### Collision
+
+`config.thumb.collision` decides what happens when a dragged thumb reaches its neighbor: it stops (`none`), pushes the neighbor along (`push`) or trades places with it (`swap`).
+
+<Example file="form/slider/collision" />
+
+### Thumb icon
+
+`config.thumb.icon` takes an icon name or a template reference, or a function that receives the thumb's order.
+
+<Example file="form/slider/thumb-icon" />
+
+### Tooltip
+
+`config.thumb.tooltip` shows the value in a [Tooltip](/docs/angular/components/feedback/tooltip) while the thumb is dragged or has keyboard focus.
+
+<Example file="form/slider/tooltip" />
+
+### Controlled
+
+Use `[(value)]` to read or set the value from outside. The slider also works with `[(ngModel)]` and `formControl`.
+
+<Example file="form/slider/controlled" />
+
+### Change end
+
+`[(value)]` updates on every step. `(changeEnd)` fires once when the thumb is released, which suits saving or fetching.
+
+<Example file="form/slider/change-end" />
+
+### Steps
+
+`config.step` accepts decimals. `config.largeStep` is the jump for `Shift` + arrow and `Page Up` / `Page Down`.
+
+<Example file="form/slider/steps" />
+
+### Marks
+
+Pass numbers for plain dots, or `{ value, label }` to write something next to them.
+
+<Example file="form/slider/marks" />
+
+### Named levels
+
+Combine marks with `config.format` when the values have names.
+
+<Example file="form/slider/mark-labels" />
+
+### Origin
+
+`config.origin` sets where the filled part starts. It applies to a single value.
+
+<Example file="form/slider/origin" />
+
+### Thumb alignment
+
+`contain` keeps the thumb inside the track. `center` lets half of it extend past the ends.
+
+<Example file="form/slider/alignment" />
+
+### Vertical
+
+A vertical slider is 200px tall. Change it with `style` or `class`.
+
+<Example file="form/slider/vertical" />
+
+### Disabled and read only
+
+A read-only slider can still be focused and is submitted with its form.
+
+<Example file="form/slider/disabled" />
+
+### Validation
+
+`validation.text` shows an error message and paints the slider red.
+
+<Example file="form/slider/validation" />
+
+### Form
+
+Give it a `name` to submit it with a form. With `multiple`, read the values with `formData.getAll(name)`.
+
+<Example file="form/slider/form" />
+
+## Accessibility
+
+Each thumb is a focusable `slider` named by `label`. With `multiple`, the thumbs form a group and are also told apart by their own names, such as “Minimum value”; change these with `config.texts.thumb`. Mark labels are hidden from screen readers, so use `config.format` when they carry meaning.
+
+| Key | Action |
+| --- | --- |
+| `←` `→` `↑` `↓` | Move by `config.step` |
+| `Shift` + arrow, `Page Up` `Page Down` | Move by `config.largeStep` |
+| `Home` `End` | Go to the lowest or highest value the thumb can reach |
+
+## Best practices
+
+- Use a Slider when the approximate value matters more than the exact one. For exact numbers, use an Input.
+- Show the value with `config.showValue` or `config.thumb.tooltip`.
+- Do expensive work in `(changeEnd)`, not in an `effect` on the value.
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `multiple` | `boolean` | `false` |
+| `[(value)]` | `number`, or `number[]` with `multiple` | `min`, or `[min, max]` |
+| `(changeEnd)` | same as `value` | — |
+| `label` | `string` | — |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `variant` | `"outlined" \| "filled"` | `"outlined"` |
+| `color` | `Color` | `"primary"` |
+| `border` | `{ radius }` | `{ radius: "full" }` |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `disabled` | `boolean` | `false` |
+| `readOnly` | `boolean` | `false` |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+| `name` | `string` | — |
+| `config.min` | `number` | `0` |
+| `config.max` | `number` | `100` |
+| `config.step` | `number` | `1` |
+| `config.largeStep` | `number` | `step × 10` |
+| `config.origin` | `"start" \| "center" \| "end"` | `"start"` |
+| `config.marks` | `(number \| { value: number; label?: string \| TemplateRef })[]` | — |
+| `config.showValue` | `boolean` | `false` |
+| `config.format` | `(value: number) => string` | number in `config.locale` |
+| `config.thumb.alignment` | `"contain" \| "center"` | `"contain"` |
+| `config.thumb.collision` | `"none" \| "push" \| "swap"` | `"none"` |
+| `config.thumb.minSteps` | `number` | `0` |
+| `config.thumb.icon` | `Icons \| TemplateRef \| ((index: number) => Icons \| TemplateRef)` | — |
+| `config.thumb.tooltip` | `boolean` | `false` |
+| `config.texts.thumb` | `string \| ((index: number) => string)` | from locale |
+| `config.locale` | `string` | `"tr"` |
+
+`class`, `style` and other attributes go to the root element.

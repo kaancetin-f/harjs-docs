@@ -1,0 +1,146 @@
+---
+title: Radio
+description: Select a single option, group related choices, or pick a card.
+---
+
+Radios pick one option from a set. Bind the selected `value` with `[(value)]` on `har-radio-group`, or with `[(selected)]` on each `har-radio`. A `har-radio` without a `value` sets it to `true`. All of them also work with `[(ngModel)]` and `formControl`. Compose related options with `har-radio-group`, or a selectable surface with `har-radio-card`. `HAR_RADIO` holds all three: `imports: [HAR_RADIO]`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarRadio, HarRadioGroup } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarRadio, HarRadioGroup],
+  template: `
+    <har-radio-group [(value)]="plan" title="Plan">
+      <har-radio label="Starter" value="starter" />
+      <har-radio label="Pro" value="pro" />
+    </har-radio-group>
+  `,
+})
+export class Example {
+  readonly plan = signal("starter");
+}
+```
+
+## Usage
+
+<Example file="form/radio/basic" />
+
+## Examples
+
+### Sizes
+
+<Example file="form/radio/sizes" />
+
+### Disabled
+
+<Example file="form/radio/disabled" />
+
+### Validation
+
+`validation.text` shows an error message and paints the control red. Clear it when the value is valid.
+
+<Example file="form/radio/validation" />
+
+On `har-radio-group`, the same input paints every child red and shows one message under the group.
+
+<Example file="form/radio/validation-group" />
+
+## har-radio-card
+
+`har-radio-card` is a selectable surface. Click anywhere on the card to select it. Pass `title` and `description`, and an `icon` when you need a graphic. By default the card is neutral (`variant="outlined"`, `color="white"`) with the radio on the left, as in the design system; the selected card gets a light neutral background.
+
+<Example file="form/radio/card/basic" />
+
+### Variants
+
+Like the Button examples, each card names its style. The neutral outlined card is the default; colored styles are available when a choice needs emphasis.
+
+<Example file="form/radio/card/variants" />
+
+### Orientation
+
+`orientation` lays out title and description in a column or a row. Both cards use the same neutral style so only the layout differs.
+
+<Example file="form/radio/card/orientation" />
+
+### Icons
+
+`icon` places a graphic above the title. Pass an icon name, or a template reference for your own SVG. The radio sits in the top-right corner.
+
+<Example file="form/radio/card/icons" />
+
+## har-radio-group
+
+`har-radio-group` arranges `har-radio` or `har-radio-card` elements and passes shared inputs such as `color` and `size` to each of them. Bind the selected value with `[(value)]`. The group creates a `name` when you leave it out.
+
+<Example file="form/radio/group/basic" />
+
+### Orientation
+
+`orientation="horizontal"` places options in a row.
+
+<Example file="form/radio/group/orientation" />
+
+The same layout works with `har-radio-card` children; cards keep one neutral color so only the layout changes.
+
+<Example file="form/radio/group/cards" />
+
+## API
+
+### har-radio
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(selected)]` | `string \| number \| boolean`, the selected value | — |
+| `value` | `string \| number \| boolean` | `true` |
+| `name` | `string` | from the group |
+| `label` | `string` | — |
+| `description` | `string` (shown under the label, aligned with it) | — |
+| `variant` | `"filled" \| "surface" \| "surface-borderless" \| "outlined" \| "dashed"` | `"filled"` |
+| `color` | `"primary" \| "blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"primary"` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"sm"` |
+| `upperCase` | `boolean` | `false` |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+| `disabled` | `boolean` | `false` |
+| `trace` | `{ color: Color }` | — |
+| `pastTrace` | `{ color: Color }` | — |
+
+`id`, `name`, `value`, `required` and `aria-*` go to the native input. `class` and `style` go to `har-radio`. The component has a `focus()` method.
+
+### har-radio-card
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(selected)]` | `string \| number \| boolean`, the selected value | — |
+| `value` | `string \| number \| boolean` | `true` |
+| `name` | `string` | from the group |
+| `title` | `string` | — |
+| `description` | `string` | — |
+| `icon` | `Icons \| TemplateRef` | — |
+| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` |
+| `variant` | Radio `variant` | `"outlined"` |
+| `color` | Radio `color` | `"white"` (neutral) |
+| `size` | Radio `size` | `"sm"` |
+| `border.radius` | border radius tokens | `"6"` |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+| `disabled` | `boolean` | `false` |
+
+### har-radio-group
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(value)]` | `string \| number \| boolean`, the selected value | — |
+| `name` | `string` | generated |
+| `title` | `string` | — |
+| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` |
+| `columns` | `number` | — |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+
+The content is `har-radio` or `har-radio-card` elements; other elements show an error.
+
+`color`, `size`, `variant`, `disabled` and other shared inputs are passed to each child. `class`, `style` and `aria-*` go to the group.

@@ -1,0 +1,139 @@
+---
+title: Checkbox
+description: Toggle a single option, group related choices, or select a card.
+---
+
+Checkboxes turn an option on or off. Bind the state with `[(checked)]`. In a form they also work with `[(ngModel)]` and `formControl`. Compose related options with `har-checkbox-group`, or a selectable surface with `har-checkbox-card`. `HAR_CHECKBOX` holds all three: `imports: [HAR_CHECKBOX]`.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarCheckbox, HarCheckboxCard, HarCheckboxGroup } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarCheckbox, HarCheckboxCard, HarCheckboxGroup],
+  template: `
+    <har-checkbox [(checked)]="accepted" label="Accept terms" />
+    <har-checkbox-group title="Features">…</har-checkbox-group>
+    <har-checkbox-card title="Pro plan" description="Unlimited projects and priority support." />
+  `,
+})
+export class Example {
+  readonly accepted = signal(false);
+}
+```
+
+## Usage
+
+<Example file="form/checkbox/basic" />
+
+## Examples
+
+### Sizes
+
+<Example file="form/checkbox/sizes" />
+
+### Disabled
+
+<Example file="form/checkbox/disabled" />
+
+### Validation
+
+`validation.text` shows an error message and paints the control red. Clear it when the value is valid.
+
+<Example file="form/checkbox/validation" />
+
+On `har-checkbox-group`, the same input paints every child red and shows one message under the group.
+
+<Example file="form/checkbox/validation-group" />
+
+## har-checkbox-card
+
+`har-checkbox-card` is a selectable surface. Click anywhere on the card to toggle. Pass `title` and `description`, and an `icon` when you need a graphic. By default the card is neutral (`variant="outlined"`, `color="white"`) with the checkbox on the left, as in the design system; the selected card gets a light neutral background.
+
+<Example file="form/checkbox/card/basic" />
+
+### Variants
+
+Like the Button examples, each card names its style. The neutral outlined card is the default; colored styles are available when a choice needs emphasis.
+
+<Example file="form/checkbox/card/variants" />
+
+### Orientation
+
+`orientation` lays out title and description in a column or a row. Both cards use the same neutral style so only the layout differs.
+
+<Example file="form/checkbox/card/orientation" />
+
+### Icons
+
+`icon` places a graphic above the title. Pass an icon name, or a template reference for your own SVG. The checkbox sits in the top-right corner.
+
+<Example file="form/checkbox/card/icons" />
+
+## har-checkbox-group
+
+`har-checkbox-group` arranges `har-checkbox` or `har-checkbox-card` elements and passes shared inputs such as `color` and `size` to each of them. A child keeps its own value when both are set. The binding stays on each child.
+
+<Example file="form/checkbox/group/basic" />
+
+### Orientation
+
+`orientation="horizontal"` places options in a row.
+
+<Example file="form/checkbox/group/orientation" />
+
+The same layout works with `har-checkbox-card` children; cards keep one neutral color so only the layout changes.
+
+<Example file="form/checkbox/group/cards" />
+
+## API
+
+### har-checkbox
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(checked)]` | `boolean` | `false` |
+| `label` | `string` | — |
+| `description` | `string` (shown under the label, aligned with it) | — |
+| `indeterminate` | `boolean` (partial selection, ignored while checked) | `false` |
+| `variant` | `"filled" \| "surface" \| "surface-borderless" \| "outlined" \| "dashed"` | `"filled"` |
+| `color` | `"primary" \| "blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"primary"` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"sm"` |
+| `border.radius` | `"0" \| "2" \| "4" \| "6" \| "8" \| "12" \| "16" \| "20" \| "40" \| "full"` | `"4"` |
+| `upperCase` | `boolean` | `false` |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+| `disabled` | `boolean` | `false` |
+
+`id`, `name`, `value`, `required` and `aria-*` go to the native input. `class` and `style` go to `har-checkbox`. The component has a `focus()` method.
+
+### har-checkbox-card
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(checked)]` | `boolean` | `false` |
+| `title` | `string` | — |
+| `description` | `string` | — |
+| `icon` | `Icons \| TemplateRef` | — |
+| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` |
+| `variant` | Checkbox `variant` | `"outlined"` |
+| `color` | Checkbox `color` | `"white"` (neutral) |
+| `size` | Checkbox `size` | `"sm"` |
+| `border.radius` | border radius tokens | `"6"` |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+| `disabled` | `boolean` | `false` |
+
+### har-checkbox-group
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `title` | `string` | — |
+| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` |
+| `columns` | `number` | — |
+| `validation` | `{ text?: string; scrollTo?: boolean }` | — |
+
+The content is `har-checkbox` or `har-checkbox-card` elements; other elements show an error.
+
+`color`, `size`, `variant`, `disabled` and other shared inputs are passed to each child. `class`, `style` and `aria-*` go to the group.
