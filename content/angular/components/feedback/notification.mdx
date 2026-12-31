@@ -1,0 +1,108 @@
+---
+title: Notification
+description: Viewport toasts for system events. Use the service in an app. Flip trigger when you render the component yourself.
+---
+
+Notification is a toast, not an inline Alert. Default `direction` is `"bottom-left"`. Default `duration` is `3000`. The close control dismisses immediately and clears the timer. `error` and `warning` use `role="alert"`; `success` and `information` use `role="status"`.
+
+In an app, inject `HarNotificationService`. It has `show`, `success`, `error`, `warning`, `information`, and `promise`. Confirmations are a separate service: `HarConfirmService`.
+
+## Import
+
+Inject the service in any component:
+
+```ts
+import { Component, inject } from "@angular/core";
+import { HarButton, HarNotificationService } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-publish",
+  imports: [HarButton],
+  template: `<button harButton (click)="publish()">Publish</button>`,
+})
+export class Publish {
+  private readonly notification = inject(HarNotificationService);
+
+  publish() {
+    this.notification.success("Aurora is live");
+  }
+}
+```
+
+Set the corner, duration and language once, in the application config:
+
+```ts
+import type { ApplicationConfig } from "@angular/core";
+import { provideHarNotification } from "@harjs/angular-ui";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideHarNotification({ direction: "bottom-left", duration: 3000, locale: "en" })],
+};
+```
+
+Or render `<har-notification>` yourself. `trigger` must change to push — the first render does not create a toast.
+
+## Usage
+
+`title` is required on the component. Omit `message` when the title is enough. Status can be a semantic token or an HTTP-style number.
+
+<Example file="feedback/notification/basic" />
+
+## Examples
+
+### Service
+
+`HarNotificationService` is provided in the root injector and adds its own container to `document.body`. Status methods take a title and optional `{ message, duration }`. `show` takes a full payload when the status is dynamic.
+
+<Example file="feedback/notification/hook" />
+
+### Status
+
+`information`, `success`, `warning`, and `error`. Numbers map by hundreds: `1xx` information, `2xx` success, `3xx` warning, `4xx` and `5xx` error. Anything else falls back to `information`. In the example, each workspace action in the card triggers the matching status.
+
+<Example file="feedback/notification/status" />
+
+### Direction
+
+`bottom-left` (default), `bottom-right`, `top-left`, `top-right`. Each toast keeps the corner it was created with. Set it with `provideHarNotification` for toasts from the service.
+
+<Example file="feedback/notification/direction" />
+
+### Duration
+
+`duration` is milliseconds. Default is `3000`. `0` or `Infinity` keeps the toast until it is updated or closed. The close button ignores the remaining time. Set it with `provideHarNotification`, or pass it per call.
+
+<Example file="feedback/notification/duration" />
+
+### Promise
+
+`notification.promise` shows one toast for a pending promise, then updates that same toast when it resolves or rejects. Pass a `Promise` or a function that returns one. Each state can be a string, an object (`title`, `message`, `status`, `duration`), or a function of the resolved value / rejection reason.
+
+Loading uses `information` and stays until the promise settles. The toast shows a Spinner in the icon slot, then swaps back to the status mark on success or error. Success and error then auto-dismiss with the default duration.
+
+<Example file="feedback/notification/promise" />
+
+### Stack
+
+Each `trigger` flip — or each service call — pushes another toast. Toasts list in their corner with a 12px gap and grow with their content. When more than five pile up in one corner, they collapse on top of each other: the newest stays in front and older ones peek out behind it. As toasts close and the count drops to five or fewer, the list opens up again. Hovering or focusing the stack opens it and pauses every timer.
+
+<Example file="feedback/notification/stack" />
+
+### Motion
+
+A toast slides in from its edge and fades in. The status ring stays still while its mark draws in: the check and cross from left to right, the warning and info marks from top to bottom. A thin timeline at the bottom shows the time left and pauses together with the timer on hover or focus. With reduced motion, toasts and marks appear without animation.
+
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `title` | `string` | — |
+| `message` | `string` | — |
+| `status` | `"success" \| "warning" \| "information" \| "error" \| number` | `"information"` |
+| `direction` | `"top-left" \| "top-right" \| "bottom-left" \| "bottom-right"` | `"bottom-left"` |
+| `trigger` | `boolean` | `false` |
+| `duration` | `number` | `3000` |
+| `config.locale` | `string` (name of the close button: `tr`, `en`) | `"tr"` |
+
+`HarNotificationService` has `show`, `success`, `error`, `warning`, `information` and `promise`. `provideHarNotification` takes `direction`, `duration` and `locale`; `locale` sets the language of the close button and of the default confirm buttons. Confirmations use [HarConfirmService](/docs/angular/components/feedback/popup-confirm).

@@ -1,0 +1,102 @@
+---
+title: Alert
+description: Inline status banners. Surface is the default callout. Filled stops the page. Put content inside when the message needs an action.
+---
+
+Alert is a status banner, not a toast. `status` sets the color and the default icon. `variant` is the same set as Button: `surface` is a soft wash with a 1px frame, `filled` is the solid banner. Pass `config.bar` for a status rail on one edge. Pass `message` for a string or a nested list. Omit it and put your own content inside when the body needs actions.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarAlert, HarButton } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarAlert, HarButton],
+  template: `
+    <har-alert status="success" message="Aurora is live." />
+    <har-alert status="danger" message="The email field is required." [emphasize]="['email']" />
+    <har-alert status="warning">Review the API contract. <button harButton size="sm">Open diff</button></har-alert>
+  `,
+})
+export class Example {}
+```
+
+## Usage
+
+The default is `variant="surface"` and `status="information"`. `danger` and `warning` use `role="alert"`; other statuses use `role="status"`.
+
+<Example file="feedback/alert/basic" />
+
+## Examples
+
+### Status
+
+`information`, `success`, `warning`, and `danger`. Each status brings its own mark.
+
+<Example file="feedback/alert/status" />
+
+### Heading
+
+`heading` adds a Body/md Strong title above the message, as in Figma's Title + Message content. The message then uses the secondary text color.
+
+<Example file="feedback/alert/heading" />
+
+### Variants
+
+`surface` is the Figma Tinted alert: the status Weakest wash with a matching Weakest frame. `outlined` and `dashed` are the Figma Neutral appearance: a neutral surface with a subtle frame, keeping the status icon color. `filled` is the solid banner. `borderless` is copy and icon only.
+
+<Example file="feedback/alert/variants" />
+
+### Status bar
+
+The leading rail is not part of `surface`. Pass `config.bar`: `true` is a 3px start rail. Set `side` to `start`, `end`, `top`, or `bottom`, and `size` to `"2"`, `"3"`, or `"4"` (stroke tokens). Works on any variant.
+
+<Example file="feedback/alert/bar" />
+
+### Icons
+
+A status mark is on by default. Pass an icon name or a template reference as `icon.element` to replace it. `icon.position` is `"start"` or `"end"`.
+
+<Example file="feedback/alert/icons" />
+
+### Emphasize
+
+`emphasize` wraps matching substrings. Matches are case-insensitive and keep the original casing.
+
+<Example file="feedback/alert/emphasize" />
+
+### Lists
+
+`message` accepts a nested array. Nested groups sit on a rail under the parent items.
+
+<Example file="feedback/alert/lists" />
+
+### With actions
+
+When `message` is omitted, the content of the element renders in the body. Pair copy with a control.
+
+<Example file="feedback/alert/children" />
+
+### Radius
+
+Set `border.radius` to any radius token. The default is `"8"`.
+
+<Example file="feedback/alert/radius" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `heading` | `string` | — |
+| `message` | `string \| AlertMessage[]` | — |
+| `emphasize` | `string[]` | — |
+| `icon.element` | `Icons \| TemplateRef` | status mark |
+| `icon.position` | `"start" \| "end"` | `"start"` |
+| `status` | `"information" \| "success" \| "danger" \| "warning"` | `"information"` |
+| `variant` | `"filled" \| "surface" \| "surface-borderless" \| "outlined" \| "dashed" \| "borderless"` | `"surface"` |
+| `border` | `{ radius: "0" \| "2" \| "4" \| "6" \| "8" \| "12" \| "16" \| "20" \| "40" \| "full" }` | `{ radius: "8" }` |
+| `config.bar` | `true \| { side?: "start" \| "end" \| "top" \| "bottom"; size?: "2" \| "3" \| "4" }` | — |
+
+The content is the body, shown when `message` is not set. `class`, `style`, `id` and other attributes go on `har-alert`. `AlertMessage` is recursive: `string | AlertMessage[]`. Colors use Figma semantic roles, so they follow dark mode.

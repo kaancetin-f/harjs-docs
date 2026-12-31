@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { highlightDocument } from "@/lib/highlight";
+import { compileLiveAngularDemo } from "@/lib/angular/live-demo";
 import { compileLiveNativeDemo } from "@/lib/native/live-demo";
 import { compileLiveVueDemo } from "@/lib/vue/live-demo";
 import { Segmented } from "@/components/ds/segmented";
@@ -121,10 +122,12 @@ export function ExampleView({
       const compiled =
         framework === "vue"
           ? compileLiveVueDemo(source)
-          : framework === "react-native"
-            ? compileLiveNativeDemo(source, name)
-            : // React örneklerinin kapsamı tüm kütüphaneyi içerir; Vue sayfaları indirmesin diye ayrı yüklenir
-            import("@/lib/live-demo").then(({ compileLiveDemo }) => compileLiveDemo(source, name));
+          : framework === "angular"
+            ? compileLiveAngularDemo(source)
+            : framework === "react-native"
+              ? compileLiveNativeDemo(source, name)
+              : // React örneklerinin kapsamı tüm kütüphaneyi içerir; diğer sayfalar indirmesin diye ayrı yüklenir
+                import("@/lib/live-demo").then(({ compileLiveDemo }) => compileLiveDemo(source, name));
 
       compiled
         .then((NextPreview) => {

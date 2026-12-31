@@ -1,5 +1,5 @@
 # docker build -t harjs-docs . && docker run --rm -p 3000:3000 harjs-docs
-# React ve Vue kütüphaneleri npm'den gelir; image yalnızca bu repoya ihtiyaç duyar.
+# React, Vue ve Angular kütüphaneleri npm'den gelir; image yalnızca bu repoya ihtiyaç duyar.
 
 FROM node:22-alpine AS builder
 RUN apk add --no-cache libc6-compat

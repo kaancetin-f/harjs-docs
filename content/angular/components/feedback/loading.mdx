@@ -1,0 +1,73 @@
+---
+title: Loading
+description: Fullscreen veil for blocking work. Spinner is the inline mark.
+---
+
+Loading is a viewport overlay, not an inline spinner. It locks the screen with a dimmed veil and a large Spinner while a request, navigation, or mutation must finish before the user continues. It takes no inputs. Show it by rendering `<har-loading />`, or call `setIsLoading(true)` on `HarLoadingService`.
+
+`Spinner` stays in a button, a card, or a toast. `notification.promise` is a toast that can sit on top of the page without blocking it.
+
+## Import
+
+Toggle the veil from any component with `HarLoadingService`. `isLoading` is a signal.
+
+```ts
+import { Component, inject } from "@angular/core";
+import { HarButton, HarLoadingService } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-save",
+  imports: [HarButton],
+  template: `<button harButton [disabled]="loading.isLoading()" (click)="loading.setIsLoading(true)">Save</button>`,
+})
+export class Save {
+  readonly loading = inject(HarLoadingService);
+}
+```
+
+## Usage
+
+The overlay is `position: fixed; inset: 0` and covers the viewport, including open dialogs. The mark is a `Spinner` in its `lg` size.
+
+<Example file="feedback/loading/basic" />
+
+The live example mounts `<har-loading />` for 1.6s. The veil covers the docs chrome on purpose; that is the product behavior.
+
+## Examples
+
+### Service
+
+In an app, inject `HarLoadingService`. It adds `<har-loading>` to `document.body` while `isLoading()` is true, so you do not render it yourself in this path. The service is provided in the root injector and needs no setup.
+
+<Example file="feedback/loading/hook" />
+
+### Async work
+
+Set loading true before the promise, false in `finally`. That keeps the veil on if the request rejects.
+
+<Example file="feedback/loading/async" />
+
+## Accessibility
+
+The mark is a `Spinner`, so assistive tech hears its default "Loading" label. The overlay itself does not trap focus.
+
+- Set `aria-busy="true"` on the region that is waiting.
+- Disable the control that started the work (`[disabled]="loading.isLoading()"`); keyboard users can still reach controls under the veil.
+
+## Best practices
+
+- Toggle from the service. Do not leave a stray `<har-loading />` mounted.
+- Always clear `isLoading` in `finally`.
+- Do not stack Loading on top of a Modal you still expect to use — the veil sits above it.
+- Keep the overlay short. A long block belongs to its own page state.
+- One fullscreen veil at a time. If two features both call `setIsLoading`, they share the same boolean and the last `false` wins.
+
+## API
+
+`har-loading` takes no inputs. The root class is `har-loading`.
+
+| API | Type | Default | Description |
+| --- | --- | --- | --- |
+| `HarLoading` | component | — | Fullscreen veil. Render it, or let `HarLoadingService` add it. |
+| `HarLoadingService.isLoading` | `Signal<boolean>` | `false` | Whether the veil is shown. |
+| `HarLoadingService.setIsLoading` | `(next: boolean \| ((current: boolean) => boolean)) => void` | — | Shows and hides the veil. |

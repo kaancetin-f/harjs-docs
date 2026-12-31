@@ -17,4 +17,12 @@ registerHighlighter("vue", (code) =>
     .join(""),
 );
 
+// Angular şablonu bir metin değişmezidir; kütüphane onu tek renk boyar. Şablon kısmı HTML gibi boyanır.
+registerHighlighter("ts", (code) =>
+  code
+    .split(/(?<=\btemplate: `)|(?=,\n\}\))/)
+    .map((part, index, parts) => highlightToHtml(part, parts[index - 1]?.endsWith("template: `") ? "html" : "tsx"))
+    .join(""),
+);
+
 export { highlightDocument, highlightToHtml, registerHighlighter };

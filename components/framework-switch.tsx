@@ -7,7 +7,12 @@ import { docHref, FRAMEWORK_COOKIE, FRAMEWORK_INFO, FRAMEWORKS, type Framework }
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-const MARKS: Record<Framework, () => React.JSX.Element> = { react: ReactMark, vue: VueMark, "react-native": NativeMark };
+const MARKS: Record<Framework, () => React.JSX.Element> = {
+  react: ReactMark,
+  vue: VueMark,
+  angular: AngularMark,
+  "react-native": NativeMark,
+};
 
 /** Üst çubuktaki framework seçici: aynı sayfanın diğer framework'teki adresine. */
 export function FrameworkSwitch({ framework, slug }: { framework: Framework; slug: string }) {
@@ -74,6 +79,14 @@ function VueMark() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M1 3h4.6L12 14.1 18.4 3H23L12 22 1 3Z" />
       <path d="M8 3h2.6L12 5.5 13.4 3H16l-4 7-4-7Z" opacity="0.55" />
+    </svg>
+  );
+}
+
+function AngularMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M14.1 2H22l-.8 13.2L14.1 2ZM16.8 18.9 12 22l-4.8-3.1 1-2.4h7.6l1 2.4ZM9.4 14.1 12 7.8l2.6 6.3H9.4ZM9.9 2 2.8 15.2 2 2h7.9Z" />
     </svg>
   );
 }

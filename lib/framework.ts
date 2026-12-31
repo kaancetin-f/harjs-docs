@@ -1,4 +1,4 @@
-export const FRAMEWORKS = ["react", "vue", "react-native"] as const;
+export const FRAMEWORKS = ["react", "vue", "angular", "react-native"] as const;
 export type Framework = (typeof FRAMEWORKS)[number];
 
 export const FRAMEWORK_COOKIE = "harjs-framework";
@@ -16,6 +16,11 @@ export const FRAMEWORK_INFO: Record<
     label: "Vue",
     package: "@harjs/vue-ui",
     github: "https://github.com/kaancetin-f/harjs-design-vue-ui",
+  },
+  angular: {
+    label: "Angular",
+    package: "@harjs/angular-ui",
+    github: "https://github.com/kaancetin-f/harjs-design-angular-ui",
   },
   "react-native": {
     label: "React Native",

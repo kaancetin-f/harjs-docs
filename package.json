@@ -13,9 +13,14 @@
     "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "@fontsource-variable/source-sans-3": "^6.0.1",
+    "@harjs/angular-ui": "^1.0.0",
     "@harjs/react-native-ui": "^2.0.0",
     "@harjs/react-ui": "^3.2.0",
     "@harjs/translation": "^1.0.1",
@@ -28,10 +33,12 @@
     "react-native": "^0.88.2",
     "react-native-web": "^0.21.4",
     "remark-gfm": "^4.0.1",
+    "rxjs": "^7.8.2",
     "sucrase": "^3.35.1",
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@angular/platform-server": "^22.3.4",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",

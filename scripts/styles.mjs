@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 mkdirSync(new URL("styles/", root), { recursive: true });
 
-for (const framework of ["react", "vue"]) {
+for (const framework of ["react", "vue", "angular"]) {
   const dist = `node_modules/@harjs/${framework}-ui/dist`;
   const css = readFileSync(new URL(`${dist}/styles.css`, root), "utf8")
     .split("\n")

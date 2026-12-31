@@ -1,0 +1,166 @@
+---
+title: Typography
+description: Title, paragraph, blockquote, keyboard, and syntax-highlighted code. Colors use palette tokens, so they follow dark mode.
+---
+
+Each part is an attribute on its own native element, so the markup keeps its meaning. `HAR_TYPOGRAPHY` imports all of them at once.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HAR_TYPOGRAPHY } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HAR_TYPOGRAPHY],
+  template: `
+    <h3 harTitle>Product updates</h3>
+    <p harParagraph>Body copy</p>
+    <blockquote harBlockquote cite="Ada Lovelace">A quoted passage.</blockquote>
+    <kbd harKbd>⌘</kbd>
+    <pre harCode lang="html" [code]="source"></pre>
+  `,
+})
+export class Example {
+  readonly source = "<button harButton>Save</button>";
+}
+```
+
+Import `HarTitle`, `HarParagraph`, `HarBlockquote`, `HarKbd` or `HarCode` alone when you need one of them.
+
+## Usage
+
+<Example file="data-display/typography/basic" />
+
+## Title
+
+### Size
+
+The type scale follows the heading tag (`h1` → `2xl` … `h6` → `xs`). Set `size` when the level and the look should differ.
+
+<Example file="data-display/typography/title" />
+
+### Font weight
+
+`fontWeight` accepts numeric tokens from `100` to `900`.
+
+<Example file="data-display/typography/title-font-weight" />
+
+## Paragraph
+
+### Size
+
+`size` styles body copy. The default is `md`.
+
+<Example file="data-display/typography/paragraph" />
+
+### Font weight
+
+`fontWeight` accepts numeric tokens from `100` to `900`.
+
+<Example file="data-display/typography/paragraph-font-weight" />
+
+## Blockquote
+
+A quoted passage with a left accent bar. `cite` is the attribution.
+
+<Example file="data-display/typography/blockquote" />
+
+### Color
+
+`color` tints the bar and wash. The default is `gray`.
+
+<Example file="data-display/typography/blockquote-colors" />
+
+### Size
+
+`size` follows the paragraph type scale. The default is `md`.
+
+<Example file="data-display/typography/blockquote-sizes" />
+
+## Kbd
+
+A keyboard key. Sit it inline with copy or stack a shortcut.
+
+<Example file="data-display/typography/kbd" />
+
+### Color
+
+`color` tints the key chrome. The default is `gray`. `white` keeps a gray border.
+
+<Example file="data-display/typography/kbd-colors" />
+
+### Size
+
+`size` scales the key. The default is `md`.
+
+<Example file="data-display/typography/kbd-sizes" />
+
+## Code
+
+Highlighted source. Built-in langs: `tsx`, `js`, `html`, `json`, `bash`. Add more with `HarCode.registerHighlighter`, or pass `highlight` to one element.
+
+<Example file="data-display/typography/code" />
+
+```ts
+HarCode.registerHighlighter("python", (code) => highlightPython(code));
+```
+
+## API
+
+### h1–h6[harTitle]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | from the tag |
+| `align` | `"left" \| "center" \| "right"` | `"left"` |
+| `color` | Color, gray scale, or CSS color | — |
+| `upperCase` | `boolean` | `false` |
+| `fontWeight` | `"100" \| … \| "900"` | — |
+
+The content is the text. Default color is `--color-text-primary`.
+
+### p[harParagraph]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `color` | Color, gray scale, or CSS color | — |
+| `align` | `"left" \| "center" \| "right"` | `"left"` |
+| `upperCase` | `boolean` | `false` |
+| `fontWeight` | `"100" \| … \| "900"` | — |
+
+The content is the text. Default color is `--color-text-primary`.
+
+### blockquote[harBlockquote]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `cite` | `string` | — |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `color` | Color, gray scale, or CSS color | `"gray"` |
+| `align` | `"left" \| "center" \| "right"` | `"left"` |
+| `fontWeight` | `"100" \| … \| "900"` | — |
+
+The content is the quote. Accent uses palette tokens, so it follows dark mode.
+
+### kbd[harKbd]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `color` | Color, gray scale, or CSS color | `"gray"` |
+| `fontWeight` | `"100" \| … \| "900"` | — |
+
+The content is the key. Chrome uses palette tokens, so it follows dark mode.
+
+### pre[harCode]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `code` | `string` | required |
+| `lang` | `string` | `"tsx"` |
+| `highlight` | `(code: string, lang: string) => string` | registered highlighter |
+
+Token colors are CSS variables on `.har-typography-code` (`--har-code-keyword`, `--har-code-string`, …).

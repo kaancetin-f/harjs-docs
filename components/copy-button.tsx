@@ -2,7 +2,7 @@
 
 import { useState, type HTMLAttributes, type ReactNode } from "react";
 import { Typography } from "@/lib/ui";
-// ```vue bloklarının renklendiricisini kaydeder
+// ```vue ve ```ts bloklarının renklendiricilerini kaydeder
 import "@/lib/highlight";
 
 const { Code } = Typography;

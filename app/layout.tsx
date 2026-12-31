@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "@react-ui/assets/css/core/har-core.css";
-// Üst çubuktaki framework seçici Vue sayfalarında da React bileşenidir
+// Üst çubuktaki framework seçici Vue ve Angular sayfalarında da React bileşenidir
 import "@react-ui/assets/css/components/form/segmented-control/styles.css";
 import { SITE_URL } from "@/lib/site";
 import "./fonts.css";

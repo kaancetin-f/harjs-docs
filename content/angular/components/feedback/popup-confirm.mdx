@@ -1,0 +1,115 @@
+---
+title: Popup Confirm
+description: A confirmation dialog for an action the user should accept or dismiss. Use it before a destructive or irreversible step.
+---
+
+Popup Confirm is a modal confirmation, not a toast. It asks the user to accept or dismiss one action. `isOpen` shows the dialog. OK emits `(confirm)` with `true`. Cancel, Escape, and the overlay emit it with `false`. Default labels are `Tamam` and `Vazgeç`. Cancel only renders when `buttons.cancel` is set.
+
+In an app, inject `HarConfirmService` and call `ask(...)`. The call returns `Promise<boolean>`. You can also render `<har-popup-confirm>` yourself with `isOpen`.
+
+## Import
+
+Inject the service and ask from any component:
+
+```ts
+import { Component, inject } from "@angular/core";
+import { HarButton, HarConfirmService } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-remove",
+  imports: [HarButton],
+  template: `<button harButton color="red" (click)="remove()">Delete</button>`,
+})
+export class Remove {
+  private readonly confirm = inject(HarConfirmService);
+
+  async remove() {
+    const confirmed = await this.confirm.ask({
+      title: "Delete this record?",
+      message: "Sprint 24 will be removed from the board.",
+      status: "delete",
+      confirmText: "Delete",
+      cancelText: "Keep sprint",
+    });
+
+    if (confirmed) this.removeSprint();
+  }
+
+  private removeSprint() {}
+}
+```
+
+Button labels are Turkish by default. Set the language once in the application config with `provideHarNotification({ locale: "en" })`.
+
+## Usage
+
+`title` and `status` are required. Omit `message` when the title is enough. Pass `buttons.cancel` when the user needs a dismiss action.
+
+<Example file="feedback/popup-confirm/basic" />
+
+## Examples
+
+### Status
+
+`success`, `save`, `warning`, `information`, `error`, and `delete`. The icon and the OK color follow the status. HTTP-style numbers map the same way as Notification: `2xx` success, `4xx` and `5xx` error.
+
+<Example file="feedback/popup-confirm/status" />
+
+### Delete
+
+`status="delete"` is the destructive case. Cancel sits on the left. Focus lands on Cancel when that control is present.
+
+<Example file="feedback/popup-confirm/delete" />
+
+### Custom buttons
+
+`buttons.okay` and `buttons.cancel` are `harButton` inputs. `children` is the label and replaces `Tamam` / `Vazgeç`. Color, variant, loading, and `onClick` pass through.
+
+<Example file="feedback/popup-confirm/custom-buttons" />
+
+### Handling confirmation
+
+`(confirm)` receives `true` for OK and `false` for Cancel, Escape, or the overlay.
+
+<Example file="feedback/popup-confirm/result" />
+
+### Long message
+
+The copy wraps inside the panel.
+
+<Example file="feedback/popup-confirm/long-message" />
+
+### With the service
+
+`HarConfirmService.ask` opens one shared dialog and resolves `true` on OK, `false` on Cancel, Escape, or the overlay. `confirmText` and `cancelText` set the button labels. `close()` dismisses as false.
+
+<Example file="feedback/popup-confirm/hook" />
+
+## Accessibility
+
+The panel is `role="alertdialog"` with `aria-modal="true"`. The title labels it. The message describes it. Tab stays inside the dialog. Escape dismisses. Focus returns to the control that opened it. `prefers-reduced-motion: reduce` skips the transform.
+
+## Best practices
+
+- Use a confirmation for a destructive or irreversible step, not for every save.
+- Say what will happen in the title and the message.
+- Keep Cancel and OK as two clear actions. Pass `buttons.cancel` when dismiss must be explicit.
+- Do not stack a confirmation on top of another confirmation.
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `title` | `string` | — |
+| `message` | `string` | — |
+| `status` | `"success" \| "warning" \| "information" \| "error" \| "save" \| "delete" \| number` | — |
+| `isOpen` | `boolean` | `false` |
+| `buttons.okay` | `harButton` inputs, `children` and `onClick` | `{ children: "Tamam" }` (`"OK"` in `en`) |
+| `buttons.cancel` | `harButton` inputs, `children` and `onClick` | — |
+| `config.locale` | `string` (default button texts: `tr`, `en`) | `"tr"` |
+
+| Output | Payload |
+| --- | --- |
+| `(confirm)` | `boolean`, `true` for OK |
+
+Cancel renders only when `buttons.cancel` is set. With `HarConfirmService`, set the language once with `provideHarNotification({ locale: "en" })`. `ask` takes `{ title, message?, status, confirmText?, cancelText?, buttons? }` and returns `Promise<boolean>`.

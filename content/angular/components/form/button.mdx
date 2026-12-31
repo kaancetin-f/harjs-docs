@@ -1,0 +1,171 @@
+---
+title: Button
+description: Trigger an action. Styles, sizes, icons, and loading state match the React package.
+---
+
+Button triggers a single action. `harButton` is an attribute on the native `button`, so the label is its content and clicks arrive through `(click)`. Join related buttons with `har-button-group`, attach a menu with `har-button-action`, or keep a primary click next to a menu with `har-button-split`.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarButton } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-save",
+  imports: [HarButton],
+  template: `<button harButton (click)="save()">Save</button>`,
+})
+export class Save {
+  save() {}
+}
+```
+
+`HAR_BUTTON` holds the button, group, action and split together: `imports: [HAR_BUTTON]`.
+
+## Usage
+
+<Example file="form/button/basic" />
+
+## Examples
+
+### Styles
+
+Four styles follow the design system: `filled` for the primary action, `outlined` for secondary actions, `borderless` (Ghost) and `surface-borderless` (Subtle) for quiet controls. Each is shown in the three semantic colors: Brand (`color="primary"`), Neutral (`gray`) and Danger (`red`).
+
+<Example file="form/button/variants" />
+
+### Sizes
+
+<Example file="form/button/sizes" />
+
+### Radius
+
+Set `border.radius` to any radius token.
+
+<Example file="form/button/radius" />
+
+### Icons
+
+Pass a Phosphor icon name, or a template reference for your own SVG, as `icon.element` with `position: 'start'` or `'end'`. To show a leading and a trailing icon together, add the second one as `config.endIcon`. Omit the label and set `shape` for an icon-only control.
+
+<Example file="form/button/icons" />
+
+### Shapes
+
+`shape` renders an icon-only circle or square. The text label is hidden when `shape` is set.
+
+<Example file="form/button/shapes" />
+
+### Full width
+
+`fullWidth` stretches the button to its container.
+
+<Example file="form/button/full-width" />
+
+### Align
+
+`align` packs the icon and label to the left, center, or right. `icon.position` still chooses which side of the text the icon sits on. The difference shows on `fullWidth` buttons.
+
+<Example file="form/button/align" />
+
+### Disabled
+
+Disabled buttons ignore clicks and render as a muted gray surface.
+
+<Example file="form/button/disabled" />
+
+### Loading
+
+`loading` shows a spinner, keeps the button color, and blocks clicks. On icon buttons the spinner replaces the icon.
+
+<Example file="form/button/loading" />
+
+### Custom spinner
+
+Pass a template reference as `spinner` to replace the default ring. It inherits the button color via `currentColor`.
+
+<Example file="form/button/spinner" />
+
+### Position
+
+`position` places a floating button with `absolute` or `fixed` positioning and inset edges. The preview uses `absolute` inside a relative container.
+
+<Example file="form/button/position" />
+
+## Button group
+
+`har-button-group` joins related `harButton` elements into one connected control: neighbours share a border and only the outer corners are rounded. Shared inputs apply to each button, and a button keeps its own value when both are set. Defaults to outlined gray buttons. Only `harButton` elements are allowed.
+
+<Example file="form/button/group/basic" />
+
+### Shared variant and color
+
+<Example file="form/button/group/variants" />
+
+## Button action
+
+`har-button-action` renders a trigger and a menu of the `harButton` elements in its content. The menu supports arrow keys, Home/End and Escape, and closes after an item is chosen. `_color` and `_icon` style the trigger; `color`, `size`, `upperCase` and `icon` apply to each item. Omit `title` for an icon-only trigger.
+
+<Example file="form/button/action/basic" />
+
+## Button split
+
+`har-button-split` is a normal button with a chevron on the right. The main control fires `(click)`. The chevron opens and closes the menu and does not run the primary action. `harButton` elements in the content become menu items.
+
+Use `har-button-action` when the whole control should open a menu. Use `har-button-split` when the label should still perform an action.
+
+<Example file="form/button/split/basic" />
+
+## API
+
+### button[harButton]
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `variant` | `"filled" \| "outlined" \| "borderless"` (Ghost) `\| "surface-borderless"` (Subtle). `surface` and `dashed` remain for compatibility. | `"filled"` |
+| `color` | `"primary"` (Brand) `\| "gray"` (Neutral) `\| "red"` (Danger). Other palette colors remain for compatibility. | `"primary"` |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl" \| "2xl"` | `"md"` |
+| `border.radius` | `"0" \| "2" \| "4" \| "6" \| "8" \| "12" \| "16" \| "20" \| "40" \| "full"` | `"4"` |
+| `shape` | `"circle" \| "square"` | — |
+| `icon` | `{ element: Icons \| TemplateRef; position?: "start" \| "end" }` | — |
+| `config.endIcon` | `Icons \| TemplateRef` (second icon after the text; use with a start `icon` to show both) | — |
+| `align` | `"left" \| "center" \| "right"` | — |
+| `fullWidth` | `boolean` | `false` |
+| `upperCase` | `boolean`. Prefer writing the text in capitals instead. | `false` |
+| `position` | `{ type: "fixed" \| "absolute"; inset: ("top" \| "right" \| "bottom" \| "left")[] }` | — |
+| `disabled` | `boolean` | `false` |
+| `loading` | `boolean` | `false` |
+| `spinner` | `string \| TemplateRef` | default ring |
+
+The host is the native `button`, so `class`, `style`, `type`, `aria-*` and `(click)` work as usual. `type` is `"button"` unless you set it.
+
+### har-button-group
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `variant` | Button `variant` | `"outlined"` |
+| `color` | Button `color` | `"gray"` |
+
+Other `harButton` inputs, such as `size`, `border` and `disabled`, apply to each button. `class`, `style` and `aria-*` go to the group.
+
+### har-button-action
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `title` | `string` | — |
+| `variant` | Button `variant` | `"outlined"` |
+| `_color` | Button `color` | `"gray"` |
+| `_icon` | Button `icon` | `DotsThree` icon |
+| `color` | Button `color` (menu items) | `"gray"` |
+| `size` | Button `size` (menu items) | `"md"` |
+| `upperCase` | `boolean` (menu items) | `false` |
+| `icon` | Button `icon` (menu items) | — |
+
+The content is the `harButton` elements of the menu.
+
+### har-button-split
+
+Accepts the same inputs as `harButton`, except `shape` and `position`. `variant` defaults to `"outlined"` and `color` to `"gray"`.
+
+The content is the primary label and the `harButton` elements of the menu. `(click)` fires for the main button only.

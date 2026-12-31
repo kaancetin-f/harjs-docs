@@ -8,7 +8,14 @@ import type { Icons } from "@harjs/react-ui/types";
 const ICON_NAMES = Object.keys(ICON_PATHS).sort() as Icons[];
 
 // Foundations → Icons: kütüphanedeki Phosphor (regular) ikonları, ada göre aranabilir. `names` verilmezse hepsi listelenir.
-export function IconGallery({ names = ICON_NAMES }: { names?: Icons[] }) {
+/** `code`, tıklanınca kopyalanacak metindir; `{name}` yerine ikon adı gelir. */
+export function IconGallery({
+  names = ICON_NAMES,
+  code = '<Icon icon="{name}" />',
+}: {
+  names?: Icons[];
+  code?: string;
+}) {
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -19,7 +26,7 @@ export function IconGallery({ names = ICON_NAMES }: { names?: Icons[] }) {
 
   const handleCopy = async (name: string) => {
     try {
-      await navigator.clipboard.writeText(`<Icon icon="${name}" />`);
+      await navigator.clipboard.writeText(code.replace("{name}", name));
       setCopied(name);
       window.setTimeout(() => setCopied((current) => (current === name ? null : current)), 1500);
     } catch {

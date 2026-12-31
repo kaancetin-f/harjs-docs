@@ -70,6 +70,12 @@ const config = {
       },
       {
         source: "/docs",
+        has: [{ type: "cookie", key: "harjs-framework", value: "angular" }],
+        destination: "/docs/angular",
+        permanent: false,
+      },
+      {
+        source: "/docs",
         has: [{ type: "cookie", key: "harjs-framework", value: "react-native" }],
         destination: "/docs/react-native",
         permanent: false,

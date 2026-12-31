@@ -1,0 +1,128 @@
+---
+title: Getting Started
+description: Install @harjs/angular-ui, add the styles, and render a component.
+---
+
+`@harjs/angular-ui` is the Angular counterpart of `@harjs/react-ui`. Input names, tokens and CSS match the React package. The package is in early development and grows component by component; pages marked **Soon** in the sidebar are not in it yet.
+
+## Requirements
+
+| Dependency | Version | Source |
+|---|---|---|
+| `@angular/core`, `@angular/common`, `@angular/platform-browser` | `>=21.0.0` | `peerDependencies` |
+
+Every component is standalone, uses signals and `OnPush`, and works with or without zone.js.
+
+## Install
+
+```bash
+npm install @harjs/angular-ui
+```
+
+```bash
+pnpm add @harjs/angular-ui
+```
+
+```bash
+yarn add @harjs/angular-ui
+```
+
+The published package is ESM only (`"type": "module"`).
+
+## Styles
+
+Components ship without their own CSS. Add the stylesheet once, to the `styles` array of the build target in `angular.json`:
+
+```json
+"styles": ["node_modules/@harjs/angular-ui/dist/styles.css", "src/styles.css"]
+```
+
+`har-core.css` applies a global reset (`margin` and `padding` on `*`) and registers package fonts. If your app already resets the document, expect overlapping rules.
+
+## First component
+
+```ts
+import { Component } from "@angular/core";
+import { HarButton } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-save",
+  imports: [HarButton],
+  template: `<button harButton color="primary" (click)="save()">Save</button>`,
+})
+export class Save {
+  save() {}
+}
+```
+
+Components that stand for a native element are attributes on that element, such as `button[harButton]` and `h2[harTitle]`. The rest are elements, such as `<har-alert>`. No component adds a wrapper of its own.
+
+## Services
+
+Toasts, confirmations, the loading veil and shared settings are services. They need no provider component.
+
+```ts
+import { Component, inject } from "@angular/core";
+import { HarButton, HarConfirmService, HarNotificationService } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-remove",
+  imports: [HarButton],
+  template: `<button harButton color="red" (click)="remove()">Delete</button>`,
+})
+export class Remove {
+  private readonly confirm = inject(HarConfirmService);
+  private readonly notification = inject(HarNotificationService);
+
+  async remove() {
+    if (await this.confirm.ask({ title: "Delete this record?", status: "delete" })) {
+      this.notification.success("Deleted");
+    }
+  }
+}
+```
+
+Set the corner, duration and language of toasts and confirm buttons once, in the application config:
+
+```ts
+import type { ApplicationConfig } from "@angular/core";
+import { provideHarNotification } from "@harjs/angular-ui";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideHarNotification({ direction: "bottom-left", duration: 3000, locale: "en" })],
+};
+```
+
+## Coming from the React package
+
+| React | Angular |
+|---|---|
+| `children` | element content |
+| `<Button>`, `<Title>` | `<button harButton>`, `<h2 harTitle>` |
+| `Button.Group`, `GridSystem.Flex` | `<har-button-group>`, `<har-flex>` |
+| `const { Flex, Row } = GridSystem` | `imports: [HAR_GRID_SYSTEM]` |
+| `className`, `style` | `class`, `style` |
+| `onClick={save}` | `(click)="save()"` |
+| `onConfirm={handle}` | `(confirm)="handle($event)"` |
+| `border={{ radius: "8" }}` | `[border]="{ radius: '8' }"` |
+| `fullWidth`, `loading` | the same, also without a value: `<button harButton fullWidth>` |
+| `icon={{ element: <Icon icon="Add" /> }}` | `[icon]="{ element: 'Add' }"` or a template reference |
+| `NotificationProvider`, `useNotification()` | `inject(HarNotificationService)` |
+| `useConfirm()` | `inject(HarConfirmService)` |
+| `LoadingProvider`, `useLoading()` | `inject(HarLoadingService)` |
+
+## Package exports
+
+| Import path | Contents |
+|---|---|
+| `@harjs/angular-ui` | Components, `HAR_BUTTON`, `HAR_TYPOGRAPHY`, `HAR_GRID_SYSTEM`, services and `provideHarNotification` |
+| `@harjs/angular-ui/hooks` | Shared functions for an injection context |
+| `@harjs/angular-ui/types` | Shared TypeScript types |
+| `@harjs/angular-ui/utils` | Utility helpers |
+| `@harjs/angular-ui/styles.css` | Core tokens, reset, fonts, and component styles |
+
+<Cards>
+  <Card title="Button" href="/docs/angular/components/form/button" description="Styles, sizes, icons, and loading state." />
+  <Card title="Notification" href="/docs/angular/components/feedback/notification" description="Toasts from a service." />
+  <Card title="Popup Confirm" href="/docs/angular/components/feedback/popup-confirm" description="Ask before a destructive step." />
+</Cards>

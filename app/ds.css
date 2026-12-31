@@ -1126,21 +1126,17 @@
 
 /* Kapsayıcılar kutu oluşturmaz: örnek, React'teki gibi doğrudan .preview grid'ine yerleşir. */
 .vue-preview,
-.vue-preview-root {
+.vue-preview-root,
+.angular-preview,
+.angular-preview-root {
   display: contents;
-}
-
-@media (max-width: 420px) {
-  .framework-switch.har-segmented-control > .option > .content > .icon {
-    display: none;
-  }
 }
 
 .framework-switch .label-short {
   display: none;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1200px) {
   .framework-switch .label-full {
     display: none;
   }
@@ -1150,8 +1146,19 @@
   }
 }
 
-/* Üç seçenek dar ekrana logo yazısı olmadan sığar */
+/* Arama kutusu ve menü üst çubuktayken yer daralır */
+@media (min-width: 721px) and (max-width: 1060px) {
+  .framework-switch.har-segmented-control > .option > .content > .icon {
+    display: none;
+  }
+}
+
+/* Dört seçenek telefona yalnız ikonlarıyla sığar; adları aria-label'da durur */
 @media (max-width: 480px) {
+  .framework-switch .label-short {
+    display: none;
+  }
+
   .docs-header .docs-logo-text {
     display: none;
   }
