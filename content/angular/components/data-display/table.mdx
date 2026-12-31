@@ -1,0 +1,275 @@
+---
+title: Table
+description: A typed data grid for filters, sort, paging, selection, inline edit, and column layout.
+---
+
+Table is the data workbench in `@harjs/angular-ui`. You pass a typed `data` array and a `columns` schema. The grid then owns search, operators, sort, paging, selection, sticky columns, grouped headers, nested fields, subrows, inline editors, and a column manager, on the client or as a query surface for your API.
+
+`trackBy` should return a stable id. Column `key` reads a field; pass a template for that key in `[cells]` when the cell needs custom markup. Set `config.locale` to `"en"` or `"tr"` (default `"tr"`).
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarTable } from "@harjs/angular-ui";
+import type { TableColumnProps } from "@harjs/angular-ui/types";
+
+type Person = { id: string; name: string; role: string };
+
+const people: Person[] = [{ id: "1", name: "Ada Lovelace", role: "Engineer" }];
+
+const columns: TableColumnProps<Person>[] = [
+  { title: "Name", key: "name" },
+  { title: "Role", key: "role" },
+];
+
+@Component({
+  selector: "app-example",
+  imports: [HarTable],
+  template: `
+    <ng-template #cellRole let-item>
+      <strong>{{ item.role }}</strong>
+    </ng-template>
+    <har-table
+      [trackBy]="trackBy"
+      [data]="people"
+      [columns]="columns"
+      [config]="{ locale: 'en' }"
+      [cells]="{ role: cellRole }"
+    />
+  `,
+})
+export class Example {
+  readonly people = people;
+  readonly columns = columns;
+  readonly trackBy = (item: Person) => item.id;
+}
+```
+
+## Usage
+
+<Example file="data-display/table/basic" />
+
+## Examples
+
+### Custom cells
+
+`[cells]` maps a column key to a template that replaces the default text. The template receives `let-item`, `let-value="value"` and `let-index="index"`. Use it for chips, avatars, and numeric alignment. `config.alignContent` and `config.width` still apply to the cell.
+
+<Example file="data-display/table/render" />
+
+### Search
+
+`config.globalSearch` adds a search field to the toolbar that matches any visible column. `config.isSearchable` adds a column search button next to the column manager: it opens a row with one field per column, and the focused field widens to 240px. Each header also gets a filter button. Its menu operators are Contains, Does not contain, Equals, Does not equal, Starts with, Ends with, Is empty, and Is not empty. `config.isProperties` turns the header title into a sort button that cycles ascending, descending, and off. `config.isStriped` alternates row backgrounds.
+
+<Example file="data-display/table/searchable" />
+
+### Filters
+
+`filters` is a checklist of `{ value, text }` options with its own search. `filterDataType: "number"` filters by a min / max range, `"date-multiple"` by a date range, and `"boolean"` uses a true / false list. Each panel shows the column name and a Clear action. Combine them with free-text columns on the same row.
+
+<Example file="data-display/table/filters" />
+
+### Sorting
+
+`config.isProperties` makes each heading title a sort button that cycles ascending, descending, and off. Sorting is client-side unless `config.isServerSide` is on; then `(sortedParams)` fires with the active keys.
+
+<Example file="data-display/table/sorting" />
+
+### Pagination
+
+Pass `pagination` and Table slices `data` for you. `totalRecords` drives the footer; `perPage` is the page size. On the server, send only the current page in `data` and keep `totalRecords` as the full count.
+
+<Example file="data-display/table/pagination" />
+
+### Selection
+
+`[(selections)]` adds a checkbox column and holds the checked rows. `selectionDisabled` locks a row. The checkbox in the header shows a dash while only some of the visible rows are checked; locked rows are not counted.
+
+<Example file="data-display/table/selections" />
+
+### Inline editing
+
+`editable` turns a cell into an input, checkbox, decimal, date picker, or select. `(rowEdit)` receives the patched row, the `trackBy` value, and the column key. Write that row back into your list.
+
+<Example file="data-display/table/editable" />
+
+### Drag and drop
+
+Set `reorderable` to make rows draggable when there is more than one row. The grip is a left-sticky column, same treatment as selection. Dropping a row emits `(reorder)` with the new order. Write that array back into your list. `config.dnd.renderItem`, text or a template reference, replaces the default drag ghost.
+
+<Example file="data-display/table/dnd" />
+
+### Column groups
+
+Set the same `group.title` on consecutive columns. Table merges them into one band. `group.color` and `group.align` style that band.
+
+<Example file="data-display/table/groups" />
+
+### Sticky columns
+
+`config.sticky: "left"` or `"right"` pins a column while the rest scroll. Pair it with `config.scroll.maxHeight` so the header stays put vertically as well.
+
+<Example file="data-display/table/sticky" />
+
+### Column manager
+
+The manager is on by default whenever the table header is visible. Toggle visibility, drag order, and PDF columns. Set a unique `columnManagement.storageKey` so layouts do not collide across pages. `pdfExport: false` hides the PDF toggles.
+
+<Example file="data-display/table/columns" />
+
+### Header actions
+
+The header keeps `title` and `description` on top. A toolbar row sits under them: put custom buttons in the `[extra]` template (left). Built-in actions align right.
+
+`actions.appearance` is `"labeled"` (default, icon + `text`) or `"icon"` (compact, locale tooltip). Pass `text` on an action to override the locale label. Tooltips always come from the locale.
+
+`actions` is `create`, `export`, `import`, and `delete`. Create is immediate. Export, import, and delete open a confirm dialog. Import uses Upload and calls `onClick(formData, files, base64)`. Export receives `{ pdfColumns }` from the manager.
+
+<Example file="data-display/table/actions" />
+
+### Nested fields
+
+When the value lives on a nested object, pass `key: { field, nestedKey }` instead of a top-level key.
+
+<Example file="data-display/table/nested" />
+
+### Subrows
+
+Put children on `subitems` (or `config.subrow.selector`). `config.subrow.button` shows the expand control. `isTreeView` draws nested indent lines on the first column. The `[subrow]` template replaces the child rows with a custom panel.
+
+<Example file="data-display/table/subrows" />
+
+`openAutomatically` expands every node when the table loads, which is useful for read-only tree grids. Combine it with `isTreeView` so connector lines stay aligned when all branches are open.
+
+<Example file="data-display/table/subrows-auto-open" />
+
+### Row tone
+
+`rowBackgroundColor` returns a CSS color per item. Use it for leave, overdue, or review states without changing the cells.
+
+<Example file="data-display/table/row-tone" />
+
+### Row click
+
+Set `rowClickable` to listen to `(rowClick)`. It carries the row item when the row is clicked, or when it is focused and Enter or Space is pressed. Selection checkboxes, the expand control, drag handles, editors, links, and buttons inside the row do not fire it.
+
+<Example file="data-display/table/row-click" />
+
+### Server-side
+
+`config.isServerSide` stops Table from filtering, sorting, or slicing. You own the query:
+
+1. `(searchedParams)`, with `{ params, query, operator }`, when filters change.
+2. `(sortedParams)`, with `{ params, query }`, when sort changes.
+3. `pagination.onChange(page, perPage)` when the pager moves.
+
+The first two also run once when the table mounts, so they can load the first page.
+
+Feed the current page back through `data`, and the full match count through `pagination.totalRecords`.
+
+<Example file="data-display/table/server" />
+
+## Client vs Server
+
+|                           | Client (`isServerSide` omitted) | Server (`isServerSide: true`)            |
+| ------------------------- | ------------------------------- | ---------------------------------------- |
+| Filter / search           | Table filters `data`            | You filter; Table emits `searchedParams`  |
+| Sort                      | Table sorts `data`              | You sort; Table emits `sortedParams`     |
+| Pagination                | Table slices `data`             | You slice; pass the page in `data`       |
+| `pagination.totalRecords` | Footer uses the filtered length | Footer uses the number you pass          |
+
+For an API, keep `data` as the current page, set `isServerSide`, and map these events onto query string or body params.
+
+## Locale
+
+`config.locale` selects built-in copy (`"tr"` default, `"en"` supported): empty state, filter operators, column manager, sort, and footer range.
+
+## Reference
+
+A template reference gives `filterCleaner()`, which clears every active filter from outside, and `table`, the `<table>` element.
+
+```html
+<button harButton (click)="table.filterCleaner()">Clear filters</button>
+<har-table #table [trackBy]="trackBy" [data]="people" [columns]="columns" />
+```
+
+## API
+
+| Input                | Type                                                 | Default             |
+| -------------------- | ---------------------------------------------------- | ------------------- |
+| `data`               | `T[]`                                                | —                   |
+| `columns`            | `TableColumnProps<T>[]`                              | —                   |
+| `trackBy`            | `(item: T) => string`                                | —                   |
+| `title`              | `string`                                             | —                   |
+| `description`        | `string`                                             | —                   |
+| `actions`            | `{ appearance?; import?; export?; create?; delete? }` | —                   |
+| `[(selections)]` | `T[]`                                                | —                   |
+| `selectionDisabled` | `(item: T) => boolean` | — |
+| `cells` | `{ [key]: TemplateRef }`. For nested fields the key is `"field.nestedKey"`. Context: `let-item`, `let-value="value"`, `let-index="index"` | the text of the field |
+| `extra` | `string \| TemplateRef`, left side of the toolbar | — |
+| `subrow` | `TemplateRef`, replaces the child rows of an open row. Context: `let-item`, `let-items="items"` | — |
+| `(sortedParams)` | `{ params, query }` | — |
+| `(searchedParams)` | `{ params, query, operator }` | — |
+| `(rowEdit)` | `{ item, trackByValue, key }` | — |
+| `(pdfColumnsChange)` | `string[]` | — |
+| `reorderable` | `boolean`, rows can be dragged | `false` |
+| `(reorder)` | `T[]`, the new order | — |
+| `rowClickable` | `boolean`, rows react to click, Enter and Space | `false` |
+| `(rowClick)` | `{ item, event }` | — |
+| `rowBackgroundColor` | `(item: T) => string`                                | —                   |
+| `pagination`         | `{ totalRecords; perPage; currentPage?; onChange? }` | —                   |
+
+### Column
+
+| Prop                  | Type                                                                                                                   | Default |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------- |
+| `title`               | `string`                                                                                                               | —       |
+| `key`                 | `keyof T` or `{ field; nestedKey }`                                                                                    | —       |
+| `render`              | `(item: T) => string \| TemplateRef`                                                                                               | —       |
+| `filterDataType`        | `"string" \| "number" \| "date" \| "datetime-local" \| "date-multiple" \| "datetime-local-multiple" \| "boolean" \| …` | —       |
+| `filters`             | `{ value; text }[]`                                                                                                    | —       |
+| `editable`            | `(item) => { type; options?; method?; where? }`                                                                        | —       |
+| `isShow`               | `boolean`                                                                                                              | `true`  |
+| `pdfExport`            | `boolean`                                                                                                              | `true`  |
+| `group`               | `{ title: string; color?; align? }`                                                                                    | —       |
+| `config.width`        | `number \| "auto" \| "fit-content" \| "max-content" \| "min-content"`                                                  | —       |
+| `config.alignContent` | `"left" \| "center" \| "right"`                                                                                        | —       |
+| `config.sticky`       | `"left" \| "right"`                                                                                                    | —       |
+| `config.textWrap`     | `"wrap" \| "nowrap"`                                                                                                   | —       |
+| `config.isProperties` | `boolean`                                                                                                              | `true`  |
+| `config.step`         | `{ minutes?: number }`                                                                                                 | —       |
+
+`editable.type` is `"string"`, `"number"`, `"boolean"`, `"decimal"`, `"input-formatted-decimal"`, `"date-picker"`, `"single-select"`, or `"multiple-select"`. `where: true` disables that editor.
+
+### Config
+
+| Prop                          | Type                   | Default                         |
+| ----------------------------- | ---------------------- | ------------------------------- |
+| `locale`                      | `string` | `"tr"`                          |
+| `isSearchable`                 | `boolean`              | `false`                         |
+| `globalSearch`                 | `boolean \| { placeholder?; onChange? }` | `false`          |
+| `isStriped`                    | `boolean`              | `false`                         |
+| `isServerSide`                  | `boolean`              | `false`                         |
+| `isProperties`                 | `boolean`              | —                               |
+| `scroll.maxHeight`            | `number`               | —                               |
+| `columnManagement.enabled`    | `boolean`              | `true` when the header is shown |
+| `columnManagement.storageKey` | `string`               | derived from `title`            |
+| `columnManagement.pdfExport`  | `boolean`              | `true`                          |
+| `subrow.selector`             | `string`               | `"subitems"`                    |
+| `subrow.button`               | `boolean`              | `false`                         |
+| `subrow.openAutomatically`    | `boolean`              | `false`                         |
+| `subrow.render`               | `{ styles; element }`  | —                               |
+| `isTreeView`                    | `boolean`              | —                               |
+| `validation.errors`           | `Errors<T>`            | —                               |
+| `dnd.renderItem`              | `string \| TemplateRef` | —                               |
+
+### Actions
+
+| Prop                                                         | Notes                                                   |
+| ------------------------------------------------------------ | ------------------------------------------------------- |
+| `appearance`                                                 | `"labeled"` (default) or `"icon"`.                      |
+| `create.text` / `create.onClick`                             | Immediate. No dialog. Tooltip is locale.                |
+| `export.text` / `title` / `message` / `content` / `onClick`  | Confirm dialog. `onClick` may receive `{ pdfColumns }`. |
+| `import.text` / `title` / `message` / `allowedTypes` / `onClick` | Confirm dialog with Upload.                         |
+| `delete.text` / `title` / `message` / `onClick`              | Confirm dialog. Combine with `selections`.              |

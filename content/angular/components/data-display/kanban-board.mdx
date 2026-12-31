@@ -1,0 +1,74 @@
+---
+title: Kanban Board
+description: Drag cards between named columns. Track each item with a stable id.
+---
+
+Each column has a `key`, `title`, `items`, and `columnProperties`. Draw the cards in the `[renderItem]` template. `trackBy` must return a unique id. Dragging a card within a column or to another column updates internal state and emits `(itemMove)`. The template receives the item, its index, and the column.
+
+## Import
+
+```ts
+import { Component } from "@angular/core";
+import { HarKanbanBoard } from "@harjs/angular-ui";
+
+const columns = [
+  { key: "todo", title: "To do", items: [{ id: "1", title: "Draft the API" }], columnProperties: {} },
+  { key: "done", title: "Done", items: [], columnProperties: {} },
+];
+
+@Component({
+  selector: "app-example",
+  imports: [HarKanbanBoard],
+  template: `
+    <ng-template #renderItem let-item>{{ item.title }}</ng-template>
+    <har-kanban-board [trackBy]="trackBy" [columns]="columns" [renderItem]="renderItem" />
+  `,
+})
+export class Example {
+  readonly columns = columns;
+  readonly trackBy = (item: { id: string }) => item.id;
+}
+```
+
+## Usage
+
+Headers sit on the column. Cards use the board surface; drop a card on a column to move it, or reorder inside the same list. Empty columns show a placeholder.
+
+<Example file="data-display/kanban-board/basic" />
+
+## Examples
+
+### Filters
+
+`config.filter.keys` builds the filter bar from each item. Search, tag, assignee, and due date changes emit `(lazyLoad)` with the query so you can filter the columns.
+
+<Example file="data-display/kanban-board/filter" />
+
+### Lazy loading
+
+`(lazyLoad)` runs when the board mounts and again when a column is scrolled to the bottom. Append the next page from `currentPage` and `config.perPage`. Set `loading` while the request is in flight so empty columns show skeletons and filled columns show a spinner.
+
+<Example file="data-display/kanban-board/lazy-load" />
+
+### Loading
+
+`loading` replaces empty columns with skeletons. Columns that already have cards show a spinner at the bottom.
+
+<Example file="data-display/kanban-board/loading" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `trackBy` | `(item: T) => string` | — |
+| `columns` | `{ key; title; items; columnProperties; renderItem?; description?; titleColor? }[]` | — |
+| `renderItem` | `TemplateRef` or `(item: T, index: number) => string`. It wins over the `renderItem` of the column. Context: `let-item`, `let-index="index"`, `let-column="column"` | — |
+| `(itemMove)` | `{ item, columnKey, columnProperties, index }` | — |
+| `(lazyLoad)` | `{ query, perPage, currentPage }` | — |
+| `loading` | `boolean` | `false` |
+| `config.locale` | `string` | `"tr"` |
+| `config.perPage` | `number` | `10` |
+| `config.safeAreaOffset` | `{ top?; right?; bottom?; left? }` | — |
+| `config.filter.keys` | `(item: T) => { key; name; value; type }[]` | — |
+
+`trackBy` and `columns` are required. Define `columns` in the class, not in the template, so drag state is not reset on every render. Pass `config.safeAreaOffset` when the board should fill the remaining viewport.

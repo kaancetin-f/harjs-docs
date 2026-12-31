@@ -1,0 +1,70 @@
+---
+title: DnD
+description: Reorder a list by dragging items.
+---
+
+Bind the list with `[(data)]` and draw each row in the `[renderItem]` template. `itemKey` should be stable so items do not remount while dragging. The grip starts the drag by default. Set `config.handle` to `false` to drag from the row, or `disabled` to lock the list.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarDnD } from "@harjs/angular-ui";
+
+@Component({
+  selector: "app-example",
+  imports: [HarDnD],
+  template: `
+    <ng-template #renderItem let-item>{{ item.title }}</ng-template>
+    <har-dnd [(data)]="items" [itemKey]="itemKey" [renderItem]="renderItem" />
+  `,
+})
+export class Example {
+  readonly items = signal([
+    { id: 1, title: "First" },
+    { id: 2, title: "Second" },
+  ]);
+  readonly itemKey = (item: { id: number }) => item.id;
+}
+```
+
+## Usage
+
+Grab the grip to reorder. Escape cancels the drag.
+
+<Example file="data-display/dnd/basic" />
+
+## Examples
+
+### Handle
+
+`config.handle: false` hides the grip. Drag from anywhere on the row.
+
+<Example file="data-display/dnd/handle" />
+
+### Disabled
+
+`disabled` locks the list. Items stay visible.
+
+<Example file="data-display/dnd/disabled" />
+
+### Colors
+
+`config.color` tints the grip, drop pulse, and cross-list placeholder. The default is `blue`.
+
+<Example file="data-display/dnd/colors" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(data)]` | `T[]` | — |
+| `renderItem` | `TemplateRef` or `(item: T, index: number) => string`. Context: `let-item`, `let-index="index"` | — |
+| `itemKey` | `(item: T, index: number) => string \| number` | index |
+| `columnKey` | `string` | — |
+| `disabled` | `boolean` | — |
+| `config.handle` | `boolean` | `true` |
+| `config.handleOnly` | `boolean` | `true` |
+| `config.color` | `"blue" \| "purple" \| "pink" \| "red" \| "orange" \| "yellow" \| "green" \| "teal" \| "cyan" \| "gray" \| "white"` | `"blue"` |
+
+`data` is required. Inputs that take a function, such as `itemKey`, need a member of your component. `handleOnly` only applies when `handle` is on: the drag starts from the grip, so controls inside the row stay clickable. `columnKey` is for cross-list moves such as Kanban.

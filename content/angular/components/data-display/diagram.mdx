@@ -1,0 +1,89 @@
+---
+title: Diagram
+description: A node-and-edge canvas with pan, zoom, and optional editing.
+---
+
+Pass `nodes` with positions and `edges` that connect ports. Put text or a template reference in `data`, or draw the node in the `[renderNode]` template. Nodes size to their content. Built-in classes: `node-box` + `node-box-icon` for labeled cards, `node-shape` for compact color blocks. Clicking a node without dragging emits `(nodeClick)`. `[(nodes)]` and `[(edges)]` receive the next lists when the canvas edits itself.
+
+Interaction lives on `config`. Defaults are all on. Set `readOnly` for a display canvas, or turn individual flags off. Pan and zoom always stay available.
+
+## Import
+
+```ts
+import { Component, signal } from "@angular/core";
+import { HarDiagram } from "@harjs/angular-ui";
+import type { NodeData } from "@harjs/angular-ui/types";
+
+@Component({
+  selector: "app-example",
+  imports: [HarDiagram],
+  template: `
+    <har-diagram [(nodes)]="nodes" [(edges)]="edges" (nodeClick)="handleNodeClick($event.node)" />
+    <har-diagram [nodes]="nodes()" [edges]="edges()" [config]="{ readOnly: true }" />
+  `,
+})
+export class Example {
+  readonly nodes = signal([
+    { id: "a", position: { x: 40, y: 40 }, data: "Start" },
+    { id: "b", position: { x: 240, y: 40 }, data: "End" },
+  ]);
+  readonly edges = signal([
+    { id: "a-b", from: { id: "a", port: "right" as const }, to: { id: "b", port: "left" as const } },
+  ]);
+
+  handleNodeClick(node: NodeData) {
+    console.log(node.id);
+  }
+}
+```
+
+## Usage
+
+The default canvas can move nodes, draw edges from ports, drop a port on empty canvas to add a node, and grab a wire to reconnect or disconnect.
+
+<Example file="data-display/diagram/basic" />
+
+## Examples
+
+### Read only
+
+`config.readOnly` hides ports and locks nodes and wires. Pan and zoom still work.
+
+<Example file="data-display/diagram/read-only" />
+
+### Connect
+
+Drag a **port** onto another port to add an edge. Grab a wire near either end to reconnect it, or drop it on empty canvas to remove it. Dropping a port on empty canvas does not add a node (`creatable` is off).
+
+<Example file="data-display/diagram/connect" />
+
+### Disconnect
+
+Ports are hidden. Grab a **wire** near either end and drop it on another port to reconnect, or drop it on empty canvas to remove it.
+
+<Example file="data-display/diagram/disconnect" />
+
+### With DnD
+
+Keep a reorderable queue beside the canvas. Drag items in the right rail. `har-dnd` writes the new order through `[(data)]`.
+
+<Example file="data-display/diagram/with-dnd" />
+
+## API
+
+| Input | Type | Default |
+| --- | --- | --- |
+| `[(nodes)]` | `{ id: string \| number; position: { x: number; y: number }; data: string \| TemplateRef }[]` | — |
+| `[(edges)]` | `{ id: string \| number; from: { id; port }; to: { id; port } }[]` | — |
+| `renderNode` | `TemplateRef` or `(node) => string`, the content of each node. It wins over `data`. Context: `let-node` | — |
+| `(nodeClick)` | `{ node, event }` | — |
+| `config.color` | `string` | — |
+| `config.locale` | `string` | `"tr"` |
+| `config.readOnly` | `boolean` | — |
+| `config.draggable` | `boolean` | `true` |
+| `config.connectable` | `boolean` | `true` |
+| `config.creatable` | `boolean` | `true` |
+| `config.reconnectable` | `boolean` | `true` |
+| `config.disconnectable` | `boolean` | `true` |
+
+`nodes` and `edges` are required. Edge `port` is `"top" \| "right" \| "bottom" \| "left"`. `readOnly` turns the other interaction flags off. `disconnectable` only applies when `reconnectable` is on. A node added by dropping a port has a plain text `data`, so the list can be saved as JSON.

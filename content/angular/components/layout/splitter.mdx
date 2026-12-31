@@ -108,15 +108,21 @@ Save the sizes on `(resizeEnd)`, which fires once per drag, and pass them back t
 
 ### Showing and hiding panels
 
-Render a panel with `(if)` and give it an `id`. The others fill its place, and it comes back in proportion to its previous size.
+Render a panel with `@if` and give it an `id`. The others fill its place, and it comes back in proportion to its previous size.
 
 <Example file="layout/splitter/conditional" />
 
 ### Adding and removing panels
 
-Render the panels with `(for)` and `track` a stable value, so the remaining ones keep their proportions.
+Render the panels with `@for` and `track` a stable value, so the remaining ones keep their proportions.
 
 <Example file="layout/splitter/dynamic" />
+
+### Workspace
+
+Nested Splitters with a file tree and a collapsible bottom panel.
+
+<Example file="layout/splitter/workspace" />
 
 ## Accessibility
 
