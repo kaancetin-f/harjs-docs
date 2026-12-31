@@ -3,6 +3,7 @@ import Script from "next/script";
 import "@react-ui/assets/css/core/har-core.css";
 // Üst çubuktaki framework seçici Vue ve Angular sayfalarında da React bileşenidir
 import "@react-ui/assets/css/components/form/segmented-control/styles.css";
+import { SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import "./fonts.css";
 import "./globals.css";
@@ -11,11 +12,11 @@ import "./brand.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "HarJS · React UI",
+    default: SITE_NAME,
     template: "%s · HarJS",
   },
-  description: "Type-safe React UI components. CSS ships with the package import.",
 };
 
 export const viewport: Viewport = {

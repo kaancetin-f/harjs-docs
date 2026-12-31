@@ -83,6 +83,14 @@ const config = {
   },
   async redirects() {
     return [
+      // Google http adresini ayrı bir kopya sayıyordu. Ziyaretçinin protokolünü Cloudflare bu başlıkla bildirir;
+      // sunucuya her istek http gelebildiği için x-forwarded-proto'ya bakmak sonsuz yönlendirme yaratabilir.
+      {
+        source: "/:path*",
+        has: [{ type: "header", key: "cf-visitor", value: '.*"scheme":"http".*' }],
+        destination: "https://harjs.design/:path*",
+        permanent: true,
+      },
       ...Object.entries(MOVED_COMPONENTS).map(([from, to]) => ({
         source: `/docs/components/${from}`,
         destination: `/docs/react/components/${to}`,

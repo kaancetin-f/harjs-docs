@@ -3,14 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
+import { JsonLd } from "@/components/json-ld";
 import { DocsShell } from "@/components/shell";
 import { Playground } from "@/components/ds/playground";
 import { DesignGuidelines, getDesignEntry } from "@/components/ds/guidelines";
 import { PLAYGROUND_SLUGS } from "@/lib/playground-slugs";
 import { extractToc, getComingSoonSlugs, getDoc, getDocSlugs } from "@/lib/docs";
-import { docHref, FRAMEWORK_INFO, getAlternative, isSupported, type Framework } from "@/lib/framework";
+import { docHref, FRAMEWORK_INFO, FRAMEWORKS, getAlternative, isSupported, type Framework } from "@/lib/framework";
 import { getDocCategory } from "@/lib/navigation";
 import { remarkExampleDemoName } from "@/lib/remark-example-demo";
+import { breadcrumbJsonLd, docDescription, docTitle, SITE_NAME, socialMetadata } from "@/lib/seo";
 import { rehypeHeadingIds } from "@/lib/slug";
 
 /** app/docs/<framework> sayfalarının ortak gövdesi. */
@@ -26,12 +28,17 @@ export async function docsMetadata(framework: Framework, { params }: DocsPagePro
   const doc = getDoc(framework, slug.join("/"));
   if (!doc) return {};
 
+  const title = docTitle(framework, doc);
+  const description = docDescription(framework, doc);
+  // Ortak sayfaların birden fazla adresi var; arama motoruna React adresi bildirilir
+  const canonical = doc.shared ? docHref("react", doc.slug) : doc.href;
+
   return {
-    title: `${doc.title} · ${FRAMEWORK_INFO[framework].label}`,
-    description: doc.description,
+    title,
+    description,
     robots: doc.comingSoon ? { index: false } : undefined,
-    // Ortak sayfaların birden fazla adresi var; arama motoruna React adresi bildirilir
-    alternates: { canonical: doc.shared ? docHref("react", doc.slug) : doc.href },
+    alternates: { canonical },
+    ...socialMetadata(`${title} · ${SITE_NAME}`, description ?? "", canonical),
   };
 }
 
@@ -77,6 +84,7 @@ export async function DocsPage({
       toc={toc}
       figma={design?.figma ?? undefined}
     >
+      <JsonLd data={breadcrumbJsonLd(framework, doc)} />
       <header className="doc-header">
         <div className="doc-kicker">{getDocCategory(doc.slug) ?? "Documentation"}</div>
         <h1 className="doc-title">{doc.title}</h1>
@@ -105,7 +113,25 @@ export async function DocsPage({
           {sections.tail ? <div className="prose">{renderMdx(sections.tail)}</div> : null}
         </>
       )}
+      <OtherFrameworks framework={framework} slug={doc.slug} />
     </DocsShell>
+  );
+}
+
+/** Aynı sayfanın diğer framework'lerdeki adresleri. Üstteki seçici düğme olduğu için arama motorları o sayfaları buradan bulur. */
+function OtherFrameworks({ framework, slug }: { framework: Framework; slug: string }) {
+  const others = FRAMEWORKS.filter((item) => item !== framework && getDoc(item, slug)?.comingSoon === false);
+  if (others.length === 0) return null;
+
+  return (
+    <nav className="framework-links" aria-label="This page for other frameworks">
+      <span>Also for</span>
+      {others.map((item) => (
+        <Link key={item} href={docHref(item, slug)}>
+          {FRAMEWORK_INFO[item].label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

@@ -6,7 +6,7 @@
     "styles": "node scripts/styles.mjs",
     "predev": "npm run styles",
     "dev": "next dev --webpack --port 3001",
-    "prebuild": "npm run styles",
+    "prebuild": "npm run styles && node scripts/last-modified.mjs",
     "build": "next build --webpack",
     "start": "next start --port 3001",
     "typecheck": "npm run styles && tsc --noEmit",

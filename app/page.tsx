@@ -1,5 +1,7 @@
 import "@/styles/react.css";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { DocsLogo } from "@/components/docs-logo";
 import { HeroShowcase } from "@/components/hero-showcase";
 import {
@@ -10,10 +12,24 @@ import {
   LandingWhy,
 } from "@/components/landing-catalog";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { docHref, FRAMEWORK_INFO, FRAMEWORKS } from "@/lib/framework";
+import { socialMetadata, WEBSITE_JSON_LD } from "@/lib/seo";
+
+const TITLE = "HarJS · UI components for React, Vue and Angular";
+const DESCRIPTION =
+  "Type-safe UI components for React, Vue, Angular, and React Native. One design, the same props, and CSS included.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  ...socialMetadata(TITLE, DESCRIPTION, "/"),
+};
 
 export default function HomePage() {
   return (
     <div className="landing">
+      <JsonLd data={WEBSITE_JSON_LD} />
       <div className="landing-aurora" aria-hidden />
       <div className="landing-grain" aria-hidden />
 
@@ -81,7 +97,13 @@ export default function HomePage() {
 
       <footer className="landing-foot">
         <span>MIT · React 18+ · 45 public components</span>
-        <span className="landing-foot-muted">@harjs/react-ui</span>
+        <nav className="framework-links" aria-label="Documentation by framework">
+          {FRAMEWORKS.map((framework) => (
+            <Link key={framework} href={docHref(framework)}>
+              {FRAMEWORK_INFO[framework].label}
+            </Link>
+          ))}
+        </nav>
       </footer>
     </div>
   );

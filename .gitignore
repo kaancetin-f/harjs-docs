@@ -27,3 +27,6 @@ next-env.d.ts
 
 # scripts/styles.mjs
 /styles/
+
+# scripts/last-modified.mjs
+/lib/last-modified.json
