@@ -1105,6 +1105,29 @@
   color: var(--muted);
 }
 
+/* Aynı sayfanın diğer framework'lerdeki adresleri */
+.framework-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+
+  > a {
+    color: var(--ink-soft);
+
+    &:hover {
+      color: var(--accent-ink);
+    }
+  }
+}
+
+.main > .framework-links {
+  margin-block-start: var(--space-40);
+  padding-block-start: var(--space-20);
+  border-block-start: var(--stroke-1) solid var(--line);
+  color: var(--muted);
+  font-size: var(--font-size-14);
+}
+
 .doc-coming-soon {
   display: grid;
   justify-items: start;
