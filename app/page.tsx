@@ -1,4 +1,5 @@
 import "@/styles/react.css";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DocsLogo } from "@/components/docs-logo";
 import { HeroShowcase } from "@/components/hero-showcase";
@@ -10,6 +11,10 @@ import {
   LandingWhy,
 } from "@/components/landing-catalog";
 import { ThemeToggle } from "@/components/theme-toggle";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   return (
