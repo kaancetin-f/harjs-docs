@@ -12,6 +12,34 @@ const MOVED_COMPONENTS = {
   "form/radio-group": "form/radio",
 };
 
+// Tarayıcının hangi kaynaktan ne yükleyebileceği. Yeni bir dış kaynak eklenince buraya da yazılır.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  // Sayfalar önceden üretildiği için Next'in satır içi betiklerine nonce verilemez.
+  // Örnekler tarayıcıda derlenip new Function ile çalışır (lib/*/evaluate.ts); 'unsafe-eval' bu yüzden gerekli.
+  // cloudflareinsights: Cloudflare'in sayfaya kendiliğinden eklediği ziyaret ölçümü
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline'",
+  // Örneklerde dış adresten görsel kullanılır; Upload seçilen dosyayı blob olarak gösterir
+  "img-src 'self' https: data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://cloudflareinsights.com",
+  "frame-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
+  // frame-ancestors'ı tanımayan eski tarayıcılar için
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+];
+
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
@@ -49,6 +77,9 @@ const config = {
       { module: /compiler-sfc\.esm-browser/ },
     ];
     return config;
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
   async redirects() {
     return [
