@@ -7,6 +7,7 @@ import { HeroShowcase } from "@/components/hero-showcase";
 import {
   LandingCatalog,
   LandingCompatibility,
+  LandingFrameworks,
   LandingInstall,
   LandingQuickStart,
   LandingWhy,
@@ -15,7 +16,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { docHref, FRAMEWORK_INFO, FRAMEWORKS } from "@/lib/framework";
 import { socialMetadata, WEBSITE_JSON_LD } from "@/lib/seo";
 
-const TITLE = "HarJS · UI components for React, Vue and Angular";
+const TITLE = "HarJS · UI components for React, Vue, Angular, React Native";
 const DESCRIPTION =
   "Type-safe UI components for React, Vue, Angular, and React Native. One design, the same props, and CSS included.";
 
@@ -54,15 +55,15 @@ export default function HomePage() {
       <main>
         <section className="hero">
           <div className="hero-copy">
-            <div className="hero-kicker">React 18+ · TypeScript · ESM</div>
+            <div className="hero-kicker">React · Vue · Angular · React Native</div>
             <h1>
-              Type-safe React UI,
+              Type-safe UI components,
               <em>CSS included.</em>
             </h1>
             <p>
-              <code>@harjs/react-ui</code> is a component library for forms, data display, feedback,
-              navigation, and layout. Import from the package root and the required CSS comes with
-              it. The library does not import Next.js APIs.
+              HarJS is an open source component library for forms, tables, data display, feedback,
+              navigation, and layout. It has the same design and the same prop names in React, Vue,
+              Angular, and React Native.
             </p>
             <div className="hero-actions">
               <Link href="/docs/react" className="btn btn-primary">
@@ -77,6 +78,7 @@ export default function HomePage() {
           <HeroShowcase />
         </section>
 
+        <LandingFrameworks />
         <LandingWhy />
         <LandingCatalog />
         <LandingCompatibility />
@@ -96,7 +98,7 @@ export default function HomePage() {
       </main>
 
       <footer className="landing-foot">
-        <span>MIT · React 18+ · 45 public components</span>
+        <span>MIT licensed</span>
         <nav className="framework-links" aria-label="Documentation by framework">
           {FRAMEWORKS.map((framework) => (
             <Link key={framework} href={docHref(framework)}>

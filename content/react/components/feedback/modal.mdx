@@ -1,6 +1,6 @@
 ---
 title: Modal
-description: A centered dialog for focused work. Control it with open.get / open.set. The header close control is always present. Footer is optional.
+description: A centered dialog for focused work, controlled with open.get / open.set. The footer is optional.
 ---
 
 Modal is a centered overlay portaled to `document.body`. Pass `open={{ get, set }}` — the same contract as Drawer. Default `size` is `"lg"`. Escape and backdrop click close it unless you opt out. Focus moves into the dialog on open and returns to the trigger on close. Body scroll locks while it is open.

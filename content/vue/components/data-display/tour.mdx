@@ -1,6 +1,6 @@
 ---
 title: Tour
-description: Highlight page elements in sequence. Drive it with v-model:open and v-model for the step. Skip and Finish can persist a one-time run in localStorage.
+description: Highlight page elements in sequence, driven by v-model:open and v-model. Can run once per browser.
 ---
 
 Tour is a guided overlay. Each step targets a DOM node with a CSS selector or a getter. The active target is spotlighted; title, description, and navigation sit in a panel. Bind it with `v-model:open`, the same way as Modal. `v-model` is optional: with it the parent owns the step index.
