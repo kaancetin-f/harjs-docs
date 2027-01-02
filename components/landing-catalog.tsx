@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Alert, Badge, Button, Card, Chip, GridSystem, Icon, Steps, Typography } from "@/lib/ui";
 import { CopyButton } from "@/components/copy-button";
+import { docHref, FRAMEWORK_INFO, FRAMEWORKS, type Framework } from "@/lib/framework";
 
 const { Flex, Row, Column } = GridSystem;
 const { Paragraph, Code } = Typography;
@@ -27,6 +28,37 @@ export function LandingInstall() {
 
 LandingInstall.displayName = "LandingInstall";
 
+const FRAMEWORK_NOTES: Record<Framework, string> = {
+  react: "React 18 and newer, with Next.js, Vite, and Remix.",
+  vue: "Vue 3.5 and newer, with Nuxt, Vite, and Astro.",
+  angular: "Angular 21 and newer. Standalone, signal-based components.",
+  "react-native": "iOS and Android. No native code to install.",
+};
+
+export function LandingFrameworks() {
+  return (
+    <section className="landing-section" aria-labelledby="landing-frameworks">
+      <h2 id="landing-frameworks">One design, four packages</h2>
+      <p className="landing-lead">Each framework has its own package, live examples, and props tables.</p>
+      <div className="landing-why">
+        {FRAMEWORKS.map((framework) => (
+          <article key={framework}>
+            <h3>
+              <Link href={docHref(framework)}>{FRAMEWORK_INFO[framework].label} components</Link>
+            </h3>
+            <p>
+              <code>{FRAMEWORK_INFO[framework].package}</code>
+            </p>
+            <p>{FRAMEWORK_NOTES[framework]}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+LandingFrameworks.displayName = "LandingFrameworks";
+
 export function LandingWhy() {
   return (
     <section className="landing-section" aria-labelledby="landing-why">
@@ -40,17 +72,17 @@ export function LandingWhy() {
           </p>
         </article>
         <article>
-          <h3>CSS with the import</h3>
+          <h3>One stylesheet</h3>
           <p>
-            Importing from <code>@harjs/react-ui</code> loads <code>har-core.css</code> and each component stylesheet.
-            There is no separate CSS entry to remember.
+            Import <code>styles.css</code> once at the app entry. Tokens, fonts, light and dark themes, and every web
+            component style come with it.
           </p>
         </article>
         <article>
-          <h3>Framework-agnostic</h3>
+          <h3>No Next.js lock-in</h3>
           <p>
-            The package does not import <code>next/*</code>. Peer dependencies are React 18+ and React DOM. Next.js is
-            optional.
+            The React package does not import <code>next/*</code>. Peer dependencies are React 18+ and React DOM.
+            Next.js is optional.
           </p>
         </article>
         <article>

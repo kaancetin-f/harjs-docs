@@ -1826,6 +1826,12 @@ html[data-theme="dark"] .landing-grain {
   letter-spacing: -0.03em;
 }
 
+.landing-why h3 a {
+  text-decoration: underline;
+  text-decoration-color: var(--logo-mid);
+  text-underline-offset: 4px;
+}
+
 .landing-why p {
   margin: 0;
   color: var(--ink-soft);

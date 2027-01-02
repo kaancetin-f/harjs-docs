@@ -20,6 +20,8 @@ export function socialMetadata(title: string, description: string, url: string):
 export function docTitle(framework: Framework, doc: Doc): string {
   const { label } = FRAMEWORK_INFO[framework];
   if (doc.shared) return `${doc.title} · Foundations`;
+  // Framework'ün giriş sayfası, bileşen kütüphanesi arayanın yazdığı adla başlar
+  if (doc.slug === "") return `${label} UI components · ${doc.title}`;
   return doc.slug.startsWith("components/") ? `${label} ${doc.title} component` : `${doc.title} · ${label}`;
 }
 

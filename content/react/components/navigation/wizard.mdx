@@ -1,6 +1,6 @@
 ---
 title: Wizard
-description: Full-chrome multi-step flows with a sidebar, a complete action, and optional Drawer wrapping. Use it for setup and onboarding, not for in-page steppers or table paging.
+description: Full-page multi-step flow with a sidebar and a complete action, for setup and onboarding.
 ---
 
 Wizard is a linear process with its own chrome: a titled sidebar, a progress header, and Back / Next / Complete. Pass `name`, `data`, `steps`, and `onChange`. `currentStep` is optional: when it is a number the parent owns the index; when it is omitted, Wizard keeps the index and restores it from `sessionStorage` keyed by `pathname::name`.

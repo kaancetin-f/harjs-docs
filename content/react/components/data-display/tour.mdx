@@ -1,6 +1,6 @@
 ---
 title: Tour
-description: Highlight page elements in sequence. Drive it with open.get / open.set and currentStep. Skip and Finish can persist a one-time run in localStorage.
+description: Highlight page elements in sequence, driven by open.get / open.set and currentStep. Can run once per browser.
 ---
 
 Tour is a guided overlay. Each step targets a DOM node with a CSS selector or a getter. The active target is spotlighted; title, description, and navigation sit in a panel. Pass `open={{ get, set }}` — the same contract as Modal. `currentStep` is optional: when it is a number the parent owns the index.

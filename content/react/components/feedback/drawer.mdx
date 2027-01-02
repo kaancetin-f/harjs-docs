@@ -1,6 +1,6 @@
 ---
 title: Drawer
-description: A slide-over panel for secondary flows. Control it with open.get / open.set. One child is a single panel; tabs switch named views.
+description: A slide-over panel for secondary flows, controlled with open.get / open.set. Tabs switch named views.
 ---
 
 Drawer is a slide-over overlay. Pass `open={{ get, set }}` — the same contract as Modal. Default `placement` is `"right"`; `"left"` docks the other edge. A single `children` node is one panel. Two or more `tabs` render the Tabs chrome and persist the index when you pass `name`. Escape and backdrop click close it unless you opt out.
